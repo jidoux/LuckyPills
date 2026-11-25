@@ -16,6 +16,7 @@ internal sealed class AllEffects(AllEffectsConfig config) : IPillEffect {
 	public EffectCapabilities Capabilities { get; } = EffectCapabilities.None;
 
 	public void OnEnabled(Player player, int duration) {
+		// TODO bug where it didnt enable god mode before anti cola/ code effect so i blew up.
 		foreach (IPillEffect effect in _effectCandidates.Value) {
 			if (effect.IsEnabled(player)) {
 				EnablePillEffect(effect, player, duration);

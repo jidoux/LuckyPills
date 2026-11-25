@@ -10,6 +10,7 @@ internal sealed class NoClip(NoClipConfig config) : IPillEffect {
 
 	public void OnEnabled(Player player, int duration) {
 		player.IsNoclipEnabled = true;
+		// TODO see if theres a perm for noclip to be toggle-able.
 	}
 
 	public void OnDisabled(Player player) {

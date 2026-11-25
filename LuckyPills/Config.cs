@@ -33,10 +33,12 @@ internal sealed class Config {
 	public FlashedConfig Flashed { get; set; } = new();
 	public FlashVomitConfig FlashVomit { get; set; } = new();
 	public FlattenedConfig Flattened { get; set; } = new();
+	public ForceEquipGrenadesConfig ForceEquipGrenades { get; set; } = new();
 	public FutureDeathRiskConfig FutureDeathRisk { get; set; } = new();
 	public GhostConfig Ghost { get; set; } = new();
 	public GiantConfig Giant { get; set; } = new();
 	public GiveEveryonePillsConfig GiveEveryonePills { get; set; } = new();
+	public GiveEveryoneParticleDisruptorsConfig GiveEveryoneParticleDisruptors { get; set; } = new();
 	public GiveEveryoneBallVomitConfig GiveEveryoneBallVomit { get; set; } = new();
 	public GiveO5KeycardConfig GiveO5Keycard { get; set; } = new();
 	public GiveOPItemConfig GiveOPItem { get; set; } = new();
@@ -51,6 +53,7 @@ internal sealed class Config {
 	public KillPlayerYouSeeConfig KillPlayerYouSee { get; set; } = new();
 	public GiveEveryoneAksConfig GiveEveryoneAks { get; set; } = new();
 	public LightBulbVomitConfig LightBulbVomit { get; set; } = new();
+	public LightweightConfig Lightweight { get; set; } = new();
 	public LowGravityConfig LowGravity { get; set; } = new();
 	public MassFogConfig MassFog { get; set; } = new();
 	public MutateConfig Mutate { get; set; } = new();

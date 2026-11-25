@@ -12,6 +12,7 @@ internal sealed class GiveEveryoneAks(GiveEveryoneAksConfig config) : IPillEffec
 		foreach (Player anyPlayerInMap in GetAllPlayers().Where(x => x.IsAlive && x.Team != Team.SCPs)) {
 			if (anyPlayerInMap.IsInventoryFull) {
 				// Yeah I have no clue how to spawn a loaded gun on the ground :)
+				// TODO should this show dialog? Like idk...
 				Pickup.Create(ItemType.GunAK, anyPlayerInMap.Position);
 				anyPlayerInMap.AddAmmo(ItemType.Ammo762x39, 30);
 			}

@@ -7,15 +7,20 @@ internal sealed class BeAHero(BeAHeroConfig config) : IPillEffect, IDebugPickPil
 		if (!config.IsEnabled || player.Team == Team.SCPs) {
 			return false;
 		}
-		byte arbitraryCount = 0;
+		byte nonPillCount = 0;
 		foreach (Item item in player.Items) {
-			if (item.Type != ItemType.Painkillers || arbitraryCount > 3) {
+			if (item.Type == ItemType.Medkit || item.Type == ItemType.SCP500 || item.Type == ItemType.Adrenaline) {
 				return false;
 			}
-			arbitraryCount++;
+			if (item.Type != ItemType.Painkillers) {
+				nonPillCount++;
+				if (nonPillCount > 3) {
+					return false;
+				}
+			}
 		}
 		foreach (Player currPlayer in GetAllPlayers()) {
-			if (currPlayer.Team == Team.SCPs && currPlayer.Role != RoleTypeId.Scp079) {
+			if (currPlayer.Team == Team.SCPs && currPlayer.Role != RoleTypeId.Scp079 && currPlayer.Role != RoleTypeId.Scp0492) {
 				return true;
 			}
 		}
@@ -27,7 +32,12 @@ internal sealed class BeAHero(BeAHeroConfig config) : IPillEffect, IDebugPickPil
 
 	public void OnEnabled(Player player, int duration) {
 		Player? randomScp = GetAllPlayers()
-			.Where(x => x.Team == Team.SCPs && x.Role != RoleTypeId.Scp079)
+			.Where(x => x.Team == Team.SCPs && x.Role != RoleTypeId.Scp079 && x.Role != RoleTypeId.Scp0492)
+			.OrderBy(x => Random.value)
+			.FirstOrDefault();
+		// If we couldn't find one, lets just teleport to a minion.
+		randomScp ??= GetAllPlayers()
+			.Where(x => x.Role == RoleTypeId.Scp0492)
 			.OrderBy(x => Random.value)
 			.FirstOrDefault();
 		if (randomScp is null) {
@@ -36,7 +46,10 @@ internal sealed class BeAHero(BeAHeroConfig config) : IPillEffect, IDebugPickPil
 		}
 		Item? lastItem = null;
 		for (int i = 0; i < 8; i++) {
-			lastItem = player.AddItem(ItemType.Painkillers, InventorySystem.Items.ItemAddReason.AdminCommand);
+			Item? addedItem = player.AddItem(ItemType.Painkillers, InventorySystem.Items.ItemAddReason.AdminCommand);
+			if (addedItem is not null) {
+				lastItem = addedItem;
+			}
 		}
 		player.CurrentItem = lastItem;
 		player.Position = randomScp.Position + Vector3.up;
@@ -45,5 +58,5 @@ internal sealed class BeAHero(BeAHeroConfig config) : IPillEffect, IDebugPickPil
 
 internal sealed class BeAHeroConfig {
 	public bool IsEnabled { get; set; } = true;
-	public ushort RarityWeight { get; set; } = 90;
+	public ushort RarityWeight { get; set; } = 100; // TODO fine tune this.
 }
