@@ -14,7 +14,7 @@ internal sealed class BeAHero(BeAHeroConfig config) : IPillEffect, IDebugPickPil
 			}
 			if (item.Type != ItemType.Painkillers) {
 				nonPillCount++;
-				if (nonPillCount > 3) {
+				if (nonPillCount > 2) {
 					return false;
 				}
 			}
@@ -58,5 +58,5 @@ internal sealed class BeAHero(BeAHeroConfig config) : IPillEffect, IDebugPickPil
 
 internal sealed class BeAHeroConfig {
 	public bool IsEnabled { get; set; } = true;
-	public ushort RarityWeight { get; set; } = 100; // TODO fine tune this.
+	public ushort RarityWeight { get; set; } = 80; // TODO Fine tune this.
 }

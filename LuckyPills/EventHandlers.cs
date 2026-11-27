@@ -1,5 +1,6 @@
 using LabApi.Events.Arguments.PlayerEvents;
 using LabApi.Events.Arguments.Scp0492Events;
+using LabApi.Events.Arguments.Scp049Events;
 using LabApi.Events.Arguments.Scp096Events;
 using LabApi.Events.Arguments.Scp127Events;
 using LabApi.Events.Arguments.Scp173Events;
@@ -13,86 +14,73 @@ namespace LuckyPills;
 internal sealed class EventHandlers : CustomEventsHandler {
 	public override void OnPlayerUsingItem(PlayerUsingItemEventArgs ev) {
 		LogCallIfDebug();
-		try {
-			if (ev.UsableItem.Type != ItemType.Painkillers) {
-				return;
-			}
-			ev.Player.RemoveItem(ev.UsableItem); // Need to remove the item now since some effects can add an item.
-			if (!NextRoundEveryPillIsBallVomit.TryDoNextRoundBallVomitBehavior(ev.Player)) {
-				RunRandom(ev.Player);
-			}
-			ev.IsAllowed = false;
+		if (ev.UsableItem.Type != ItemType.Painkillers) {
+			return;
 		}
-		catch (Exception ex) {
-			Logger.Error(ex);
+		ev.Player.RemoveItem(ev.UsableItem); // Need to remove the item now since some effects can add an item.
+		if (!NextRoundEveryPillIsBallVomit.TryDoNextRoundBallVomitBehavior(ev.Player)) {
+			RunRandom(ev.Player);
 		}
+		ev.IsAllowed = false;
 	}
 
 	public override void OnPlayerDying(PlayerDyingEventArgs ev) {
 		LogCallIfDebug();
-		try {
-			// There were situations where players would die as a different size and respawn at that size.
-			foreach (IPillEffect effect in AllPillEffects) {
-				effect.OnDisabled(ev.Player);
-			}
-			ResurrectTeamMember.PlayerDied(ev.Player);
+		if (NineLives.ShouldPreventDeath(ev.Player)) {
+			ev.IsAllowed = false;
+			return;
 		}
-		catch (Exception ex) {
-			Logger.Error(ex);
+
+		// There were situations where players would die as a different size and respawn at that size.
+		foreach (IPillEffect effect in AllPillEffects) {
+			effect.OnDisabled(ev.Player);
 		}
+		ResurrectTeamMember.PlayerDied(ev.Player);
 	}
 
 	public override void OnPlayerEscaping(PlayerEscapingEventArgs ev) {
 		LogCallIfDebug();
-		try {
-			// This gets triggered no matter what role you are.
-			if (ev.Player.Role == PlayerRoles.RoleTypeId.ClassD || ev.Player.Role == PlayerRoles.RoleTypeId.Scientist) {
-				// Need to disable any possible active effects here as well.
-				for (int i = 0; i < AllPillEffects.Length; i++) {
-					if (AllPillEffects[i] is not PeriodicGrenades && AllPillEffects[i] is not PeriodicTantrums) {
-						AllPillEffects[i].OnDisabled(ev.Player);
-					}
+		// This gets triggered no matter what role you are.
+		if (ev.Player.Role == PlayerRoles.RoleTypeId.ClassD || ev.Player.Role == PlayerRoles.RoleTypeId.Scientist) {
+			// Need to disable any possible active effects here as well.
+			for (int i = 0; i < AllPillEffects.Length; i++) {
+				if (AllPillEffects[i] is not PeriodicGrenades && AllPillEffects[i] is not PeriodicTantrums) {
+					AllPillEffects[i].OnDisabled(ev.Player);
 				}
 			}
-		}
-		catch (Exception ex) {
-			Logger.Error(ex);
 		}
 	}
 
 	public override void OnPlayerPickingUpItem(PlayerPickingUpItemEventArgs ev) {
 		LogCallIfDebug();
-		try {
-			if (EveryPickupTurnsIntoPainkillers.ShouldPickupTurnIntoPills(ev.Player)) {
-				ev.IsAllowed = false;
-				ev.Pickup.Destroy();
-				ev.Player.AddItem(ItemType.Painkillers, InventorySystem.Items.ItemAddReason.PickedUp);
-			}
-		}
-		catch (Exception ex) {
-			Logger.Error(ex);
+		if (EveryPickupTurnsIntoPainkillers.ShouldPickupTurnIntoPills(ev.Player)) {
+			ev.IsAllowed = false;
+			ev.Pickup.Destroy();
+			ev.Player.AddItem(ItemType.Painkillers, InventorySystem.Items.ItemAddReason.PickedUp);
 		}
 	}
 
 	// I figure this is safe to avoid any manipulation with the handcuffed effect.
 	public override void OnPlayerUncuffed(PlayerUncuffedEventArgs ev) {
 		LogCallIfDebug();
-		try {
-			new Handcuffed(Plugin.Singleton.Config.Handcuffed).OnDisabled(ev.Target);
-		}
-		catch (Exception ex) {
-			Logger.Error(ex);
-		}
+		new Handcuffed(Plugin.Singleton.Config.Handcuffed).OnDisabled(ev.Target);
+	}
+
+	public override void OnScp049ResurrectedBody(Scp049ResurrectedBodyEventArgs ev) {
+		OnPlayerSpawnBehavior(ev.Target);
 	}
 
 	public override void OnPlayerSpawned(PlayerSpawnedEventArgs ev) {
-		LogCallIfDebug();
-		// TODO this did not work for minions, unsure why.
+		OnPlayerSpawnBehavior(ev.Player);
+	}
+
+	private static void OnPlayerSpawnBehavior(Player player, [System.Runtime.CompilerServices.CallerMemberName] string callerMethod = "") {
+		LogCallIfDebug(callerMethod);
 		Timing.CallDelayed(Timing.WaitForOneFrame, () => {
-			NextRoundLogicers.NextRoundLogicersBehavior(ev.Player);
-			NextRoundFastRound.NextRoundFastRoundBehavior(ev.Player);
-			NextRoundTrippyRound.NextRoundTrippyRoundBehavior(ev.Player);
-			Timing.RunCoroutine(CheckFalling(ev.Player));
+			NextRoundLogicers.NextRoundLogicersBehavior(player);
+			NextRoundFastRound.NextRoundFastRoundBehavior(player);
+			NextRoundTrippyRound.NextRoundTrippyRoundBehavior(player);
+			Timing.RunCoroutine(CheckFalling(player));
 		});
 	}
 
@@ -112,17 +100,12 @@ internal sealed class EventHandlers : CustomEventsHandler {
 
 	public override void OnServerRoundStarting(RoundStartingEventArgs ev) {
 		LogCallIfDebug();
-		try {
-			// Not sure if ALL of these are even needed... there was an issue where I got the "every item you pickup
-			// will turn into painkillers" and then the round ended and a different player got it, and it didnt work
-			// for that player. Not sure how that would be possible, but I'm giving this a try and hoping it doesn't
-			// happen again.
-			foreach (IPillEffect effect in AllPillEffects) {
-				effect.OnRoundStarting();
-			}
-		}
-		catch (Exception ex) {
-			Logger.Error(ex);
+		// Not sure if ALL of these are even needed... there was an issue where I got the "every item you pickup
+		// will turn into painkillers" and then the round ended and a different player got it, and it didnt work
+		// for that player. Not sure how that would be possible, but I'm giving this a try and hoping it doesn't
+		// happen again.
+		foreach (IPillEffect effect in AllPillEffects) {
+			effect.OnRoundStarting();
 		}
 	}
 
@@ -323,9 +306,6 @@ internal sealed class EventHandlers : CustomEventsHandler {
 		FutureDeathRisk.FutureDeathRiskBehavior(ev.Player);
 	}
 	public override void OnPlayerDroppedItem(PlayerDroppedItemEventArgs ev) {
-		FutureDeathRisk.FutureDeathRiskBehavior(ev.Player);
-	}
-	public override void OnPlayerChangedRole(PlayerChangedRoleEventArgs ev) {
 		FutureDeathRisk.FutureDeathRiskBehavior(ev.Player);
 	}
 	public override void OnPlayerJumped(PlayerJumpedEventArgs ev) {

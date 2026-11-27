@@ -4,6 +4,7 @@ namespace LuckyPills;
 
 // I tried making this partial class and putting the configs in each file, which would've been better for me, but that didn't work, unluko
 internal sealed class Config {
+	public bool Debug { get; set; }
 	public ActivateNukeConfig ActivateNuke { get; set; } = new();
 	public AllEffectsConfig AllEffects { get; set; } = new();
 	public AllGoodEffectsConfig AllGoodEffects { get; set; } = new();
@@ -65,6 +66,7 @@ internal sealed class Config {
 	public NextRoundNoPillsConfig NextRoundNoPills { get; set; } = new();
 	public NextRoundSurfaceFightConfig NextRoundSurfaceFight { get; set; } = new();
 	public NextRoundTrippyRoundConfig NextRoundTrippyRound { get; set; } = new();
+	public NineLivesConfig NineLives { get; set; } = new();
 	public NoClipConfig NoClip { get; set; } = new();
 	public NoJumpingConfig NoJumping { get; set; } = new();
 	public OneHealthConfig OneHealth { get; set; } = new();

@@ -43,6 +43,10 @@ internal sealed class Mutate(MutateConfig config) : IPillEffect {
 			}
 		}
 	}
+
+	public void OnRoundStarting() {
+		_cachedRoles.Clear();
+	}
 }
 
 internal sealed class MutateConfig {

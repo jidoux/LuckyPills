@@ -208,8 +208,8 @@ internal static class SharedCode {
 	}
 
 	public static IEnumerator<float> CheckFalling(Player player) {
-		while (player.IsAlive) {
-			yield return Timing.WaitForSeconds(5f);
+		while (player.IsAlive && !player.IsDestroyed) {
+			yield return Timing.WaitForSeconds(30f);
 
 			if (player.IsAlive && !player.IsNoclipEnabled && player.Position.y <= -1000f) {
 				Logger.Info($"CheckFalling: Player fell out of the map at position: {player.Position.ToPreciseString()}. Killing.");
@@ -222,8 +222,12 @@ internal static class SharedCode {
 	public static string AddDurationToHintText(string displayText, float duration) =>
 		displayText.Replace("{duration}", ((int)Math.Floor(duration)).ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal);
 
-	[System.Diagnostics.Conditional("DEBUG")]
 	public static void LogCallIfDebug([System.Runtime.CompilerServices.CallerMemberName] string callerMethod = "") {
+#if !DEBUG
+		if (!Plugin.Singleton.Config.Debug) {
+			return;
+		}
+#endif
 		switch (callerMethod) {
 			// I don't want to log the OnPlayerUsedRadio since its spamming my logs for some reason; idk why its getting invoked so frequently.
 			case "OnPlayerUsedRadio":

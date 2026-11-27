@@ -30,17 +30,12 @@ internal sealed class FutureDeathRisk(FutureDeathRiskConfig config) : IPillEffec
 		if (player is null || _relevantEventHandlers.Add(callerMethod) || _playersToDie.Count == 0) {
 			return;
 		}
-		try { // will be called by many random event handlers, so dont want it to throw
-			if (!_playersToDie.TryGetValue(player, out string eventHandlerTiedToPlayer)) {
-				return;
-			}
-			if (callerMethod == eventHandlerTiedToPlayer && _playersToDie.Remove(player)) {
-				player.SendHint($"Your Painkillers decided you can't trigger \"{callerMethod}\", so now you die");
-				Timing.CallDelayed(2.5f, player.BlowUp);
-			}
+		if (!_playersToDie.TryGetValue(player, out string eventHandlerTiedToPlayer)) {
+			return;
 		}
-		catch (Exception ex) {
-			Logger.Error(ex);
+		if (callerMethod == eventHandlerTiedToPlayer && _playersToDie.Remove(player)) {
+			player.SendHint($"Your Painkillers decided you can't trigger \"{callerMethod}\", so now you die");
+			Timing.CallDelayed(2.5f, player.BlowUp);
 		}
 	}
 

@@ -15,6 +15,6 @@ internal sealed class Poisoned(PoisonedConfig config) : IPillEffect {
 internal sealed class PoisonedConfig {
 	public bool IsEnabled { get; set; } = true;
 	public int MinDuration { get; set; } = 20;
-	public int MaxDuration { get; set; } = 50; // TODO experiment with this one
+	public int MaxDuration { get; set; } = 50;
 	public ushort RarityWeight { get; set; } = 100;
 }

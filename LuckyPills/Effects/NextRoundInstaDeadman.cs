@@ -34,12 +34,7 @@ internal sealed class NextRoundInstaDeadman(NextRoundInstaDeadmanConfig config) 
 			return;
 		}
 
-		try {
-			DeadmanSwitch.InitiateProtocol();
-		}
-		catch (Exception ex) {
-			Logger.Error(ex);
-		}
+		DeadmanSwitch.InitiateProtocol();
 		LogCallIfDebug($"We are exiting {System.Reflection.MethodBase.GetCurrentMethod()?.Name}");
 	}
 
