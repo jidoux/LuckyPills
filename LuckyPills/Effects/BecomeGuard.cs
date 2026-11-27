@@ -29,14 +29,17 @@ internal sealed class BecomeGuard(BecomeGuardConfig config) : IPillEffect {
 			.Where(x => x != player && (x.Role == RoleTypeId.Scientist || x.Role == RoleTypeId.ClassD))
 			.OrderBy(_ => Random.value)
 			.FirstOrDefault();
-		player.SetRoleDelay(RoleTypeId.FacilityGuard, RoleChangeReason.RemoteAdmin, RoleSpawnFlags.All);
+		player.SetRole(RoleTypeId.FacilityGuard, RoleChangeReason.RemoteAdmin, RoleSpawnFlags.All);
 		if (guardBuddy is null) {
 			Logger.Warn("Could not find a guard buddy for BecomeGuard effect :(");
 		}
 		else {
-			guardBuddy.SetRoleDelay(RoleTypeId.FacilityGuard, RoleChangeReason.RemoteAdmin, RoleSpawnFlags.All);
-			guardBuddy.SendHint("Someone's Painkillers have made you a facility guard alongside them", duration: 4);
-			guardBuddy.Position = player.Position;
+			guardBuddy.SetRole(RoleTypeId.FacilityGuard, RoleChangeReason.RemoteAdmin, RoleSpawnFlags.All);
+			// Concerned about issues with SetRole not fully setting things up.
+			Timing.CallDelayed(Timing.WaitForOneFrame, () => {
+				guardBuddy.SendHint("Someone's Painkillers have made you a facility guard alongside them", duration: 4);
+				guardBuddy.Position = player.Position;
+			});
 		}
 	}
 }

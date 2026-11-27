@@ -23,7 +23,7 @@ internal sealed class Spinner(SpinnerConfig config) : IPillEffect {
 		_allSpinningPlayers.Remove(player);
 	}
 
-	public void OnRoundEnd() {
+	public void OnRoundStarting() {
 		_allSpinningPlayers.Clear();
 	}
 

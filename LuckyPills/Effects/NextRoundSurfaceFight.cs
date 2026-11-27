@@ -40,23 +40,26 @@ internal sealed class NextRoundSurfaceFight(NextRoundSurfaceFightConfig config) 
 			Elevator.LockAll(); // Obviously pivotal
 			foreach (Player currPlayer in Player.GetAll()) {
 				if (_teamDeterminer % 2 == 0) {
-					currPlayer.SetRoleDelay(chaosRoles.RandomItem(), RoleChangeReason.RemoteAdmin, RoleSpawnFlags.UseSpawnpoint);
+					currPlayer.SetRole(chaosRoles.RandomItem(), RoleChangeReason.RemoteAdmin, RoleSpawnFlags.UseSpawnpoint);
 				}
 				else {
-					currPlayer.SetRoleDelay(mtfRoles.RandomItem(), RoleChangeReason.RemoteAdmin, RoleSpawnFlags.UseSpawnpoint);
+					currPlayer.SetRole(mtfRoles.RandomItem(), RoleChangeReason.RemoteAdmin, RoleSpawnFlags.UseSpawnpoint);
 				}
 				_teamDeterminer++;
-				currPlayer.ClearInventory();
-				for (int i = 0; i < 7; i++) {
-					currPlayer.AddItem(ItemType.Jailbird);
-				}
-				currPlayer.ForceEquip(ItemType.Jailbird);
-				currPlayer.SendHint("Someone's Painkillers from last round has caused a Chaos vs MTF surface fight", duration: 5f);
+				// Waiting 1 frame to avoid timing issues with SetRole, mostly defensive I just don't know.
+				Timing.CallDelayed(Timing.WaitForOneFrame, () => {
+					currPlayer.ClearInventory();
+					for (int i = 0; i < 7; i++) {
+						currPlayer.AddItem(ItemType.Jailbird);
+					}
+					currPlayer.ForceEquip(ItemType.Jailbird);
+					currPlayer.SendHint("Someone's Painkillers from last round has caused a Chaos vs MTF surface fight", duration: 5f);
+				});
 			}
 		}
 	}
 
-	public void OnRoundEnd() {
+	public void OnRoundStarting() {
 		if (_thisRoundSurfaceFight) {
 			_thisRoundSurfaceFight = false;
 			_nextRoundSurfaceFight = false;
@@ -64,6 +67,7 @@ internal sealed class NextRoundSurfaceFight(NextRoundSurfaceFightConfig config) 
 		else if (_nextRoundSurfaceFight) {
 			_thisRoundSurfaceFight = true;
 			_teamDeterminer = 0;
+			// Intentionally not setting the nextRound to false here to prevent the same special round happening twice in a row.
 			IsSpecialEventHappeningNextRound = false;
 		}
 	}

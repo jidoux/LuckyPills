@@ -23,13 +23,14 @@ internal sealed class NextRoundFastRound(NextRoundFastRoundConfig config) : IPil
 		}
 	}
 
-	public void OnRoundEnd() {
+	public void OnRoundStarting() {
 		if (_thisRoundFastRound) {
 			_thisRoundFastRound = false;
 			_nextRoundFastRound = false;
 		}
 		else if (_nextRoundFastRound) {
 			_thisRoundFastRound = true;
+			// Intentionally not setting the nextRound to false here to prevent the same special round happening twice in a row.
 			IsSpecialEventHappeningNextRound = false;
 		}
 	}

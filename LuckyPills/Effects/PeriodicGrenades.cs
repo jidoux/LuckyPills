@@ -22,7 +22,7 @@ internal sealed class PeriodicGrenades(PeriodicGrenadesConfig config) : IPillEff
 		_allGrenadePeriodicSpawns.Remove(player);
 	}
 
-	public void OnRoundEnd() {
+	public void OnRoundStarting() {
 		_allGrenadePeriodicSpawns.Clear();
 	}
 

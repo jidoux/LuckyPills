@@ -18,7 +18,7 @@ internal sealed class MassFog(MassFogConfig config) : IPillEffect {
 		_playersSpawningMassFog.Remove(player);
 	}
 
-	public void OnRoundEnd() {
+	public void OnRoundStarting() {
 		_playersSpawningMassFog.Clear();
 	}
 

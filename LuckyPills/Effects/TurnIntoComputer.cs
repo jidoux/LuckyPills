@@ -3,8 +3,7 @@ using PlayerRoles.PlayableScps.Scp079;
 
 namespace LuckyPills.Effects;
 
-internal sealed class TurnIntoComputer(TurnIntoComputerConfig config) : IPillEffect, IDebugPickPills {
-	// TODO I am moderately unsure if I want to swap one of the SCPs to a D-Class when this gets activated, like idk man.
+internal sealed class TurnIntoComputer(TurnIntoComputerConfig config) : IPillEffect {
 	public bool IsEnabled(Player player) {
 		if (!config.IsEnabled || player.Team == Team.SCPs) {
 			return false;
@@ -33,10 +32,13 @@ internal sealed class TurnIntoComputer(TurnIntoComputerConfig config) : IPillEff
 	public EffectCapabilities Capabilities { get; } = EffectCapabilities.None;
 
 	public void OnEnabled(Player player, int duration) {
-		player.SetRoleDelay(RoleTypeId.Scp079, RoleChangeReason.ItemUsage, RoleSpawnFlags.All);
-		if (TryGetScp079TierManager(player.RoleBase, out Scp079TierManager? tierManager)) {
-			SetScp079ExpLevel(tierManager, 10000);
-		}
+		player.SetRole(RoleTypeId.Scp079, RoleChangeReason.ItemUsage, RoleSpawnFlags.All);
+		Timing.CallDelayed(Timing.WaitForOneFrame, () => {
+			// Waiting 1 frame to avoid timing issues with SetRole, mostly defensive I just don't know.
+			if (TryGetScp079TierManager(player.RoleBase, out Scp079TierManager? tierManager)) {
+				SetScp079ExpLevel(tierManager, 10000);
+			}
+		});
 	}
 }
 

@@ -22,7 +22,7 @@ internal sealed class PeriodicTantrums(PeriodicTantrumsConfig config) : IPillEff
 		_allTantrumPeriodicSpawns.Remove(player);
 	}
 
-	public void OnRoundEnd() {
+	public void OnRoundStarting() {
 		_allTantrumPeriodicSpawns.Clear();
 	}
 

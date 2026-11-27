@@ -1,6 +1,6 @@
 namespace LuckyPills.Effects;
 
-internal sealed class ForceEquipGrenades(ForceEquipGrenadesConfig config) : IPillEffect, IDebugPickPills {
+internal sealed class ForceEquipGrenades(ForceEquipGrenadesConfig config) : IPillEffect {
 	private static readonly HashSet<Player> _allGrenadePeriodicReceivers = [];
 
 	public bool IsEnabled(Player player) => !_allGrenadePeriodicReceivers.Contains(player) && config.IsEnabled;
@@ -22,7 +22,7 @@ internal sealed class ForceEquipGrenades(ForceEquipGrenadesConfig config) : IPil
 		_allGrenadePeriodicReceivers.Remove(player);
 	}
 
-	public void OnRoundEnd() {
+	public void OnRoundStarting() {
 		_allGrenadePeriodicReceivers.Clear();
 	}
 
@@ -35,6 +35,8 @@ internal sealed class ForceEquipGrenades(ForceEquipGrenadesConfig config) : IPil
 				player.ForceEquip(ItemType.GrenadeHE);
 			}
 			else {
+				// Intentionally not checking if the inventory is full to drop it on the ground instead since that
+				// seems a tad too crazy tbh lol
 				player.AddItem(ItemType.GrenadeHE);
 			}
 			yield return Timing.WaitForSeconds(interval);

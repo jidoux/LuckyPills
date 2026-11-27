@@ -15,11 +15,11 @@ internal sealed class Handcuffed(HandcuffedConfig config) : IPillEffect {
 			return;
 		}
 		if (_cachedHandcuffedPlayers.Add(player)) {
+			// In an ideal world this would also say that they were disarmed by "Painkillers" or something, but I couldn't
+			// figure out how to do that... probably would require a harmony patch or something which I don't want to
+			// introduce as a dependency.
 			player.IsDisarmed = true;
 			player.DropAllItems();
-			// TODO maybe figure out howto make it say the player was disarmed by themselves or  something idk.
-			//player.DisarmedBy = player;
-			//player.Inventory.SetDisarmedStatus(player.Inventory);
 		}
 	}
 
@@ -33,7 +33,7 @@ internal sealed class Handcuffed(HandcuffedConfig config) : IPillEffect {
 
 internal sealed class HandcuffedConfig {
 	public bool IsEnabled { get; set; } = true;
-	public int MinDuration { get; set; } = 35;
+	public int MinDuration { get; set; } = 30;
 	public int MaxDuration { get; set; } = 70;
 	public ushort RarityWeight { get; set; } = 50;
 }

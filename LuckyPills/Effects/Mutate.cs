@@ -30,7 +30,7 @@ internal sealed class Mutate(MutateConfig config) : IPillEffect {
 			_cachedRoles.Add(player, player.Role);
 		}
 		player.DropAllItems();
-		player.SetRoleDelay(RoleTypeId.Scp0492, RoleChangeReason.ItemUsage, RoleSpawnFlags.None);
+		player.SetRole(RoleTypeId.Scp0492, RoleChangeReason.ItemUsage, RoleSpawnFlags.None);
 	}
 
 	public void OnDisabled(Player player) {
@@ -39,7 +39,7 @@ internal sealed class Mutate(MutateConfig config) : IPillEffect {
 			// then just dont touch their role.
 			_cachedRoles.Remove(player);
 			if (player.IsAlive && player.Role == RoleTypeId.Scp0492) {
-				player.SetRoleDelay(role, RoleChangeReason.ItemUsage, RoleSpawnFlags.None);
+				player.SetRole(role, RoleChangeReason.ItemUsage, RoleSpawnFlags.None);
 			}
 		}
 	}

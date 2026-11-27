@@ -22,7 +22,7 @@ internal interface IPillEffect {
 	public ushort RarityWeight => throw new NotImplementedException();
 	public void OnEnabled(Player player, int duration);
 	public virtual void OnDisabled(Player player) { }
-	public virtual void OnRoundEnd() { /*Fairly rare for effects to have this, but its a generic cleanup thing which is sometimes just defensive.*/ }
+	public virtual void OnRoundStarting() { /*Fairly rare for effects to have this, but its a generic cleanup thing which is sometimes just defensive.*/ }
 	public EffectCapabilities Capabilities { get; }
 }
 
@@ -59,7 +59,7 @@ internal static class PillEffectOrchestrator {
 	}
 
 	private static IPillEffect? GetRandomPillEffect(Player player) {
-		if (NextRoundDummyPillRound.ShouldSpawnADummy()) {
+		if (NextRoundDummyPillRound.ShouldSpawnADummy(player)) {
 			return new DummyPills(Plugin.Singleton.Config.DummyPills);
 		}
 		ushort totalWeight = 0;
@@ -154,6 +154,6 @@ internal static class PillEffectPopulator {
 				return (IPillEffect)configCtor.Invoke([matchingConfig]);
 			}
 		}
-		throw new InvalidOperationException($"{effectType.Name} has incorrect/nonexistent config setup... this is a bug which needs to be fixed."); // TODO can this also happen if user manipulates the config file itselF?? I'd guess no.
+		throw new InvalidOperationException($"{effectType.Name} has incorrect/nonexistent config setup... this is a bug which needs to be fixed.");
 	}
 }

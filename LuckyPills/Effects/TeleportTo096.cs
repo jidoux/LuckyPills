@@ -2,7 +2,7 @@ using PlayerRoles;
 
 namespace LuckyPills.Effects;
 
-internal sealed class TeleportTo096(TeleportTo096Config config) : IPillEffect, IDebugPickPills {
+internal sealed class TeleportTo096(TeleportTo096Config config) : IPillEffect {
 	public bool IsEnabled(Player player) {
 		if (!config.IsEnabled || player.Team == Team.SCPs) {
 			return false;
@@ -20,14 +20,17 @@ internal sealed class TeleportTo096(TeleportTo096Config config) : IPillEffect, I
 	public EffectCapabilities Capabilities { get; } = EffectCapabilities.None;
 
 	public void OnEnabled(Player player, int duration) {
-		foreach (Player currPlayer in GetAllPlayers()) {
-			// I figure no need to check if 096 is far away from the player here.
-			if (currPlayer.Role == RoleTypeId.Scp096 && currPlayer != player) {
-				player.Position = currPlayer.Position + Vector3.up; // not sure if the +1 is needed for this.. some other teleports sent you thru the floor.
-				return; // I want to early exit + log when we somehow cant meet this condition.
-			}
+		Player? randomScp096 = GetAllPlayers()
+			.Where(currPlayer => currPlayer.Role == RoleTypeId.Scp096 && currPlayer != player && IsFarAway(player.Position, currPlayer.Position))
+			.OrderBy(_ => Random.value)
+			.FirstOrDefault();
+		// Trying again without the IsFarAway check just in case
+		randomScp096 ??= GetAllPlayers().FirstOrDefault(x => x.Role == RoleTypeId.Scp096 && x != player);
+		if (randomScp096 is null) {
+			Logger.Warn("TeleportTo096 pill triggered when there is no SCP-096. Could be because SCP-096 just died, or an error in the code.");
+			return;
 		}
-		Logger.Warn("TeleportTo096 pill triggered when there is no SCP-096. Could be because SCP-096 just died, or an error in the code.");
+		player.Position = randomScp096.Position + Vector3.up; // not sure if the +1 is needed for this.. some other teleports sent you thru the floor.
 	}
 }
 

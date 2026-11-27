@@ -20,7 +20,7 @@ internal sealed class BecomeABomb(BecomeABombConfig config) : IPillEffect {
 		player.IsGodModeEnabled = false;
 	}
 
-	public void OnRoundEnd() {
+	public void OnRoundStarting() {
 		_playersSpawningBombs.Clear();
 	}
 

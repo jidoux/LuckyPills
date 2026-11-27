@@ -1,7 +1,7 @@
 namespace LuckyPills.Effects;
 
 internal sealed class VisibleToScps(VisibleToScpsConfig config) : IPillEffect {
-	public bool IsEnabled(Player player) => config.IsEnabled;
+	public bool IsEnabled(Player player) => config.IsEnabled && !player.HasEffect<CustomPlayerEffects.AnomalousTarget>();
 	public string DisplayText { get; } = "You've become visible to SCPs through walls for {duration} seconds";
 	public Duration PossibleDurationRangeInclusive => new(config.MinDuration, config.MaxDuration);
 	public ushort RarityWeight => config.RarityWeight;

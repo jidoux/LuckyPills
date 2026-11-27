@@ -85,22 +85,6 @@ internal sealed class EventHandlers : CustomEventsHandler {
 		}
 	}
 
-	public override void OnServerRoundEnding(RoundEndingEventArgs ev) {
-		LogCallIfDebug();
-		try {
-			// Not sure if ALL of these are even needed... there was an issue where I got the "every item you pickup
-			// will turn into painkillers" and then the round ended and a different player got it, and it didnt work
-			// for that player. Not sure how that would be possible, but I'm giving this a try and hoping it doesn't
-			// happen again.
-			foreach (IPillEffect effect in AllPillEffects) {
-				effect.OnRoundEnd();
-			}
-		}
-		catch (Exception ex) {
-			Logger.Error(ex);
-		}
-	}
-
 	public override void OnPlayerSpawned(PlayerSpawnedEventArgs ev) {
 		LogCallIfDebug();
 		// TODO this did not work for minions, unsure why.
@@ -108,6 +92,7 @@ internal sealed class EventHandlers : CustomEventsHandler {
 			NextRoundLogicers.NextRoundLogicersBehavior(ev.Player);
 			NextRoundFastRound.NextRoundFastRoundBehavior(ev.Player);
 			NextRoundTrippyRound.NextRoundTrippyRoundBehavior(ev.Player);
+			Timing.RunCoroutine(CheckFalling(ev.Player));
 		});
 	}
 
@@ -122,6 +107,22 @@ internal sealed class EventHandlers : CustomEventsHandler {
 		LogCallIfDebug();
 		if (NextRoundNoPills.ShouldNotSpawnPills(ev.Pickup.Type)) {
 			ev.Pickup.Destroy();
+		}
+	}
+
+	public override void OnServerRoundStarting(RoundStartingEventArgs ev) {
+		LogCallIfDebug();
+		try {
+			// Not sure if ALL of these are even needed... there was an issue where I got the "every item you pickup
+			// will turn into painkillers" and then the round ended and a different player got it, and it didnt work
+			// for that player. Not sure how that would be possible, but I'm giving this a try and hoping it doesn't
+			// happen again.
+			foreach (IPillEffect effect in AllPillEffects) {
+				effect.OnRoundStarting();
+			}
+		}
+		catch (Exception ex) {
+			Logger.Error(ex);
 		}
 	}
 

@@ -9,9 +9,12 @@ internal sealed class ActivateNuke(ActivateNukeConfig config) : IPillEffect {
 	public EffectCapabilities Capabilities { get; } = EffectCapabilities.CandidateForGiveAll;
 
 	public void OnEnabled(Player player, int duration) {
-		Warhead.LeverStatus = true; // Turning on the nuke in nuke room
-		Warhead.IsAuthorized = true; // Unlocking the surface panel
-		Warhead.Start(isAutomatic: false, suppressSubtitles: false, activator: player);
+		// I want to delay this by a frame so it happens after the doors get destroyed for the "all effects" effect.
+		Timing.CallDelayed(Timing.WaitForOneFrame, () => {
+			Warhead.LeverStatus = true; // Turning on the nuke in nuke room
+			Warhead.IsAuthorized = true; // Unlocking the surface panel
+			Warhead.Start(isAutomatic: false, suppressSubtitles: false, activator: player);
+		});
 	}
 }
 

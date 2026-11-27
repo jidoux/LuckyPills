@@ -25,13 +25,14 @@ internal sealed class NextRoundLogicers(NextRoundLogicersConfig config) : IPillE
 		}
 	}
 
-	public void OnRoundEnd() {
+	public void OnRoundStarting() {
 		if (_givingLogicersThisRound) {
 			_givingLogicersThisRound = false;
 			_giveDClassLogicersNextRound = false;
 		}
 		else if (_giveDClassLogicersNextRound) {
 			_givingLogicersThisRound = true;
+			// Intentionally not setting the nextRound to false here to prevent the same special round happening twice in a row.
 			IsSpecialEventHappeningNextRound = false;
 		}
 	}

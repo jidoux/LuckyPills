@@ -160,20 +160,37 @@ internal static class SharedCode {
 	public static List<Player> GetAllPlayers() {
 		List<Player> allPlayers = new(8);
 		foreach (Player currPlayer in Player.ReadyList) {
-			if (!currPlayer.IsDummy) {
+			if (!currPlayer.IsDummy && !currPlayer.IsOverwatchEnabled && !currPlayer.IsDestroyed) {
 				allPlayers.Add(currPlayer);
 			}
 		}
 		return allPlayers;
 	}
 
-	public static void SetRoleDelay(this Player player, RoleTypeId newRole, RoleChangeReason reason = RoleChangeReason.RemoteAdmin, RoleSpawnFlags flags = RoleSpawnFlags.All) {
-		player.SetRole(newRole, reason, flags);
-		Timing.WaitForSeconds(0.15f); // TODO idek of this works, likely does not but i need some kind of blocking async or smth idk
-	}
-
 	public static void BlowUp(this Player player) {
 		ExplosiveGrenadeProjectile.SpawnActive(player.Position, ItemType.GrenadeHE, owner: player, timeOverride: 0f);
+	}
+
+	/// <summary>
+	/// I needed this to spawn a loaded gun below a player.
+	/// </summary>
+	/// <param name="player"></param>
+	/// <param name="itemType"></param>
+	public static void SpawnItemBelow(this Player player, ItemType itemType) {
+		if (ReferenceHub.TryGetHostHub(out ReferenceHub? hostHub)) {
+			ItemBase? item = hostHub.inventory.ServerAddItem(itemType, ItemAddReason.AdminCommand);
+			if (item is null) {
+				Logger.Warn("HostHub was found but the item could not be added to HostHub inventory");
+				return;
+			}
+			ItemPickupBase? pickup = item.ServerDropItem(spawn: false);
+			if (pickup is null) {
+				Logger.Warn("HostHub was found but the pickup was null");
+				return;
+			}
+			pickup.transform.position = player.Position;
+			NetworkServer.Spawn(pickup.gameObject);
+		}
 	}
 
 	public static readonly Vector3 DefaultPlayerGravity = new(0f, -19.6f, 0f);
@@ -190,11 +207,30 @@ internal static class SharedCode {
 		return Vector3.Distance(position1, position2) > distance;
 	}
 
+	public static IEnumerator<float> CheckFalling(Player player) {
+		while (player.IsAlive) {
+			yield return Timing.WaitForSeconds(5f);
+
+			if (player.IsAlive && !player.IsNoclipEnabled && player.Position.y <= -1000f) {
+				Logger.Info($"CheckFalling: Player fell out of the map at position: {player.Position.ToPreciseString()}. Killing.");
+				player.Kill("You've been detected to be out of the map. Goodbye.");
+				yield break;
+			}
+		}
+	}
+
 	public static string AddDurationToHintText(string displayText, float duration) =>
 		displayText.Replace("{duration}", ((int)Math.Floor(duration)).ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal);
 
 	[System.Diagnostics.Conditional("DEBUG")]
 	public static void LogCallIfDebug([System.Runtime.CompilerServices.CallerMemberName] string callerMethod = "") {
-		Logger.Debug(callerMethod + " was just called");
+		switch (callerMethod) {
+			// I don't want to log the OnPlayerUsedRadio since its spamming my logs for some reason; idk why its getting invoked so frequently.
+			case "OnPlayerUsedRadio":
+				break;
+			default:
+				Logger.Debug(callerMethod + " was just called");
+				break;
+		}
 	}
 }

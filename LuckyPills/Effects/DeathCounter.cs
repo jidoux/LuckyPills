@@ -12,7 +12,7 @@ internal sealed class DeathCounter(DeathCounterConfig config) : IPillEffect {
 		Timing.RunCoroutine(DeathCountdown(player, config.SecondsToDeath));
 	}
 
-	public void OnRoundEnd() {
+	public void OnRoundStarting() {
 		// Probably this is unnecessary, but I figure its defensive at least.
 		_playersCurrentlyDying = [];
 	}

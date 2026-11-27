@@ -4,7 +4,7 @@ using PlayerRoles;
 
 namespace LuckyPills.Effects;
 
-internal sealed class DummyPills(DummyPillsConfig config) : IPillEffect, IDebugPickPills {
+internal sealed class DummyPills(DummyPillsConfig config) : IPillEffect {
 	private static readonly Dictionary<Player, DummyInfo> _dummies = [];
 
 	public bool IsEnabled(Player player) => config.IsEnabled && !_dummies.ContainsKey(player);
@@ -20,23 +20,26 @@ internal sealed class DummyPills(DummyPillsConfig config) : IPillEffect, IDebugP
 
 		ReferenceHub hub = DummyUtils.SpawnDummy();
 		Player dummy = Player.Get(hub);
-		dummy.SetRoleDelay(RoleTypeId.ClassD);
+		dummy.SetRole(RoleTypeId.ClassD);
 		// NOTE: I was getting some issues where, after killing a dummy and immediately respawning it, it was just
 		// disappearing. So I store the LifeId which fixed the issue, so all operations I do on the dummy, I first check
 		// to make sure the LifeId of the dummy (reference type) is the same as the (value type) life id. Not exactly sure
 		// how, but it appeared as if DummyUtils.SpawnDummy caches some stuff or smth; seemed like my old routines had
 		// the reference of the new dummy.
-		int lifeId = dummy.LifeId;
-		DummyInfo dummyInfo = new(dummy, lifeId);
+		Timing.CallDelayed(Timing.WaitForOneFrame, () => {
+			// The delay is here to avoid any timing issues where SetRole doesn't set everything properly that frame.
+			int lifeId = dummy.LifeId;
+			DummyInfo dummyInfo = new(dummy, lifeId);
 
-		_dummies[player] = dummyInfo;
-		Timing.RunCoroutine(FollowRoutine(player, dummyInfo));
-		Timing.RunCoroutine(EatRoutine(player, dummyInfo, config.EatIntervalSeconds));
+			_dummies[player] = dummyInfo;
+			Timing.RunCoroutine(FollowRoutine(player, dummyInfo));
+			Timing.RunCoroutine(EatRoutine(player, dummyInfo, config.EatIntervalSeconds));
+		});
 	}
 
 	public void OnDisabled(Player player) => RemoveDummy(player);
 
-	public void OnRoundEnd() {
+	public void OnRoundStarting() {
 		foreach (Player player in _dummies.Keys.ToArray()) {
 			RemoveDummy(player);
 		}

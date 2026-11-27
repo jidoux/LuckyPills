@@ -1,9 +1,5 @@
 namespace LuckyPills.Effects;
 
-// TODO validate that this is a good effect since it seems genuinely horrible LOL
-// Also TODO, this (and the inverted effect in general) wont work if the player can get other
-// slowness effect, idk if super speed affects it. In general im concerned that other speed-manipulating
-// effects remove this. But for now dont want to test around with that -_- so deal with it l8tr ok?
 internal sealed class NextRoundTrippyRound(NextRoundTrippyRoundConfig config) : IPillEffect {
 	private static bool _nextRoundTrippyRound = false;
 	private static bool _thisRoundTrippyRound = false;
@@ -29,13 +25,14 @@ internal sealed class NextRoundTrippyRound(NextRoundTrippyRoundConfig config) : 
 		}
 	}
 
-	public void OnRoundEnd() {
+	public void OnRoundStarting() {
 		if (_thisRoundTrippyRound) {
 			_thisRoundTrippyRound = false;
 			_nextRoundTrippyRound = false;
 		}
 		else if (_nextRoundTrippyRound) {
 			_thisRoundTrippyRound = true;
+			// Intentionally not setting the nextRound to false here to prevent the same special round happening twice in a row.
 			IsSpecialEventHappeningNextRound = false;
 		}
 	}

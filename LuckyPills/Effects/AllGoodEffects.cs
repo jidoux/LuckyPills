@@ -1,7 +1,7 @@
 namespace LuckyPills.Effects;
 
 internal sealed class AllGoodEffects(AllGoodEffectsConfig config) : IPillEffect {
-	private static readonly Lazy<IPillEffect[]> _effectCandidates = new(() => {
+	private static readonly Lazy<IPillEffect[]> _effectCandidates = new(static () => {
 		// I did this mainly because I was scared of static initialization order issues with my singleton AllPillEffects,
 		// but this also may be better to not allocate this static field, to be honest.
 		return AllPillEffects
@@ -16,6 +16,11 @@ internal sealed class AllGoodEffects(AllGoodEffectsConfig config) : IPillEffect 
 	public EffectCapabilities Capabilities { get; } = EffectCapabilities.None;
 
 	public void OnEnabled(Player player, int duration) {
+		// Need to explicitly ensure the god mode effect activates first to prevent cola + anti cola deaths
+		God? godModeEffect = _effectCandidates.Value.OfType<God>().FirstOrDefault();
+		if (godModeEffect is not null && godModeEffect.IsEnabled(player)) {
+			EnablePillEffect(godModeEffect, player, duration);
+		}
 		foreach (IPillEffect effect in _effectCandidates.Value) {
 			if (effect.IsEnabled(player)) {
 				EnablePillEffect(effect, player, duration);

@@ -1,11 +1,12 @@
 using Interactables.Interobjects.DoorUtils;
+using Mirror;
 
 namespace LuckyPills.Effects;
 
 internal sealed class DestroyAllDoors(DestroyAllDoorsConfig config) : IPillEffect {
 	private static bool _wasEveryDoorBrokenAlready = false;
 
-	public bool IsEnabled(Player player) => !_wasEveryDoorBrokenAlready && config.IsEnabled;
+	public bool IsEnabled(Player player) => !_wasEveryDoorBrokenAlready && !Warhead.IsDetonationInProgress && config.IsEnabled;
 	public string DisplayText { get; } = "You've destroyed every door";
 	public ushort RarityWeight => config.RarityWeight;
 	public EffectCapabilities Capabilities { get; } = EffectCapabilities.CandidateForGiveAll;
@@ -14,8 +15,6 @@ internal sealed class DestroyAllDoors(DestroyAllDoorsConfig config) : IPillEffec
 		DestroyAllTheDoors();
 	}
 
-	// Doing weird stuff here to avoid manipulating the static bool from a non-static method. Unsure yet of how
-	// relevant that actually is since idk how many threads are actually active for LabAPI plugins.
 	private static void DestroyAllTheDoors() {
 		_wasEveryDoorBrokenAlready = true;
 		foreach (DoorVariant doorVariant in Map.Doors.Select(x => x.Base)) {
@@ -26,7 +25,8 @@ internal sealed class DestroyAllDoors(DestroyAllDoorsConfig config) : IPillEffec
 				checkpointDoor.ServerDamage(float.MaxValue, DoorDamageType.ServerCommand);
 			}
 			if (doorVariant is Interactables.Interobjects.PryableDoor pryableDoor) {
-				// TODO add this for the surface gates open and destroy them also 914 and 2 peanut spawns
+				// Destroying the surface gates and other pryable doors.
+				NetworkServer.Destroy(pryableDoor.gameObject);
 			}
 		}
 	}
@@ -35,7 +35,7 @@ internal sealed class DestroyAllDoors(DestroyAllDoorsConfig config) : IPillEffec
 		_wasEveryDoorBrokenAlready = false;
 	}
 
-	public void OnRoundEnd() {
+	public void OnRoundStarting() {
 		UnsetDestroyedDoors();
 	}
 }

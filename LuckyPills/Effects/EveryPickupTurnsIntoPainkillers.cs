@@ -18,7 +18,7 @@ internal sealed class EveryPickupTurnsIntoPainkillers(EveryPickupTurnsIntoPainki
 
 	public static bool ShouldPickupTurnIntoPills(Player player) => _playersWhoCanOnlyPickUpPillsForTheRestOfTheGame.Contains(player);
 
-	public void OnRoundEnd() {
+	public void OnRoundStarting() {
 		_playersWhoCanOnlyPickUpPillsForTheRestOfTheGame.Clear();
 	}
 }

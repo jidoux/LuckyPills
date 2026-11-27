@@ -38,13 +38,14 @@ internal sealed class NextRoundEveryPillIsBallVomit(NextRoundEveryPillIsBallVomi
 		return true;
 	}
 
-	public void OnRoundEnd() {
+	public void OnRoundStarting() {
 		if (_thisRoundEveryPillIsBalls) {
 			_thisRoundEveryPillIsBalls = false;
 			_nextRoundEveryPillIsBalls = false;
 		}
 		else if (_nextRoundEveryPillIsBalls) {
 			_thisRoundEveryPillIsBalls = true;
+			// Intentionally not setting the nextRound to false here to prevent the same special round happening twice in a row.
 			IsSpecialEventHappeningNextRound = false;
 		}
 	}

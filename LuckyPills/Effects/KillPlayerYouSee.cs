@@ -2,7 +2,7 @@ using System.Diagnostics.CodeAnalysis;
 
 namespace LuckyPills.Effects;
 
-internal sealed class KillPlayerYouSee(KillPlayerYouSeeConfig config) : IPillEffect, IDebugPickPills {
+internal sealed class KillPlayerYouSee(KillPlayerYouSeeConfig config) : IPillEffect {
 	public bool IsEnabled(Player player) => config.IsEnabled && TryGetLookedAtPlayer(player, out Player? _);
 	public string DisplayText { get; } = "You've killed whoever you're looking at";
 	public ushort RarityWeight => config.RarityWeight;

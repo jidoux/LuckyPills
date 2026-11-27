@@ -20,7 +20,7 @@ internal sealed class FutureDeathRisk(FutureDeathRiskConfig config) : IPillEffec
 		_playersToDie.Remove(player);
 	}
 
-	public void OnRoundEnd() {
+	public void OnRoundStarting() {
 		_playersToDie.Clear();
 		// Intentionally not clearing the relevant event handlers... no reason they cant stay populated 
 	}

@@ -19,13 +19,14 @@ internal sealed class NextRoundNoPills(NextRoundNoPillsConfig config) : IPillEff
 		return _notSpawningPillsThisRound && (itemType == ItemType.Painkillers || itemType == ItemType.Medkit || itemType == ItemType.Adrenaline);
 	}
 
-	public void OnRoundEnd() {
+	public void OnRoundStarting() {
 		if (_notSpawningPillsThisRound) {
 			_notSpawningPillsThisRound = false;
 			_notSpawningPillsNextRound = false;
 		}
 		else if (_notSpawningPillsNextRound) {
 			_notSpawningPillsThisRound = true;
+			// Intentionally not setting the nextRound to false here to prevent the same special round happening twice in a row.
 			IsSpecialEventHappeningNextRound = false;
 		}
 	}

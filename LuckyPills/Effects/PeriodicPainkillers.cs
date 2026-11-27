@@ -1,6 +1,6 @@
 namespace LuckyPills.Effects;
 
-internal sealed class PeriodicPainkillers(PeriodicPainkillersConfig config) : IPillEffect, IDebugPickPills {
+internal sealed class PeriodicPainkillers(PeriodicPainkillersConfig config) : IPillEffect {
 	private static readonly HashSet<Player> _allPeriodicPainkillerReceivers = [];
 
 	public bool IsEnabled(Player player) => !_allPeriodicPainkillerReceivers.Contains(player) && config.IsEnabled;
@@ -22,7 +22,7 @@ internal sealed class PeriodicPainkillers(PeriodicPainkillersConfig config) : IP
 		_allPeriodicPainkillerReceivers.Remove(player);
 	}
 
-	public void OnRoundEnd() {
+	public void OnRoundStarting() {
 		_allPeriodicPainkillerReceivers.Clear();
 	}
 

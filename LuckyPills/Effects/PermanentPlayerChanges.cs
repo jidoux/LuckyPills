@@ -2,7 +2,7 @@ namespace LuckyPills.Effects;
 
 internal sealed class PermanentPlayerChanges(PermanentPlayerChangesConfig config) : IPillEffect {
 	private static readonly HashSet<Player> _playersWithPermanentEffectsThisRound = [];
-	private readonly Lazy<IPillEffect[]> _effectCandidates = new(() => {
+	private readonly Lazy<IPillEffect[]> _effectCandidates = new(static () => {
 		// I did this mainly because I was scared of static initialization order issues with my singleton AllPillEffects,
 		// but this also may be better to not allocate this static field, to be honest.
 		return AllPillEffects
@@ -32,7 +32,7 @@ internal sealed class PermanentPlayerChanges(PermanentPlayerChangesConfig config
 		player.SendHint(hintToSend);
 	}
 
-	public void OnRoundEnd() {
+	public void OnRoundStarting() {
 		_playersWithPermanentEffectsThisRound.Clear();
 	}
 }

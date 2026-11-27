@@ -2,7 +2,7 @@ using PlayerRoles;
 
 namespace LuckyPills.Effects;
 
-internal sealed class ResurrectTeamMember(ResurrectTeamMemberConfig config) : IPillEffect, IDebugPickPills {
+internal sealed class ResurrectTeamMember(ResurrectTeamMemberConfig config) : IPillEffect {
 	// My approach: add to it when a player dies, but don't remove when they respawn. If they die again, remove
 	// the old player's entry and add the new one. So we just have a list of players and their data when they last
 	// died, and we access the list by filtering out living players.
@@ -22,7 +22,6 @@ internal sealed class ResurrectTeamMember(ResurrectTeamMemberConfig config) : IP
 					break;
 				}
 			}
-			// TODO still need to test this, I believe?
 			if (!playerStillInServer) {
 				_killedPlayers.Remove(item.Key);
 				break;
@@ -48,16 +47,18 @@ internal sealed class ResurrectTeamMember(ResurrectTeamMemberConfig config) : IP
 		}
 		Player playerToRespawn = respawnPlayerInfo.Key;
 		RoleTypeId roleToSetTo = respawnPlayerInfo.Value.Role;
-		playerToRespawn.SetRoleDelay(roleToSetTo, RoleChangeReason.Revived, RoleSpawnFlags.AssignInventory);
-		playerToRespawn.Position = player.Position;
-		// Delaying since some "next round" things can also show hint text upon respawn,
-		// but this is significantly more important to display.
-		Timing.CallDelayed(0.15f, () => {
-			playerToRespawn.SendHint("You've been resurrected by someone's Painkillers", duration: 5);
+		playerToRespawn.SetRole(roleToSetTo, RoleChangeReason.Revived, RoleSpawnFlags.AssignInventory);
+		Timing.CallDelayed(Timing.WaitForOneFrame, () => {
+			playerToRespawn.Position = player.Position;
+			// Delaying since some "next round" things can also show hint text upon respawn,
+			// but this is significantly more important to display.
+			Timing.CallDelayed(0.15f, () => {
+				playerToRespawn.SendHint("You've been resurrected by someone's Painkillers", duration: 5);
+			});
 		});
 	}
 
-	public void OnRoundEnd() {
+	public void OnRoundStarting() {
 		_killedPlayers.Clear();
 	}
 

@@ -4,6 +4,11 @@ internal sealed class NextRoundDummyPillRound(NextRoundDummyPillRoundConfig conf
 	private static bool _nextRoundDummyPillRound = false;
 	private static bool _thisRoundDummyPillRound = false;
 
+	// Concerned about static initializer + config initializer timings so just making this Lazy.
+	private static readonly Lazy<DummyPills> _dummyPillsInstance = new(static () => {
+		return new(Plugin.Singleton.Config.DummyPills);
+	});
+
 	public bool IsEnabled(Player player) => !IsSpecialEventHappeningNextRound &&
 		!_nextRoundDummyPillRound && config.IsEnabled && Plugin.Singleton.Config.DummyPills.IsEnabled;
 	public string DisplayText { get; } = "Something special will happen next round...";
@@ -15,18 +20,20 @@ internal sealed class NextRoundDummyPillRound(NextRoundDummyPillRoundConfig conf
 		_nextRoundDummyPillRound = true;
 	}
 
-	public static bool ShouldSpawnADummy() {
+	public static bool ShouldSpawnADummy(Player player) {
 		// Technically this checks if the effect is enabled since _thisRoundDummyPillRound is only true if its enabled.
-		return _thisRoundDummyPillRound && Random.Range(1, 3) == 2; // 50% chance
+		// Need to check the dummy pills instance for being enabled as well in case the player already has a dummy behind them.
+		return _thisRoundDummyPillRound && _dummyPillsInstance.Value.IsEnabled(player) && Random.Range(1, 3) == 2; // 50% chance
 	}
 
-	public void OnRoundEnd() {
+	public void OnRoundStarting() {
 		if (_thisRoundDummyPillRound) {
 			_thisRoundDummyPillRound = false;
 			_nextRoundDummyPillRound = false;
 		}
 		else if (_nextRoundDummyPillRound) {
 			_thisRoundDummyPillRound = true;
+			// Intentionally not setting the nextRound to false here to prevent the same special round happening twice in a row.
 			IsSpecialEventHappeningNextRound = false;
 		}
 	}

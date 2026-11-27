@@ -1,3 +1,4 @@
+using CustomPlayerEffects;
 using InventorySystem;
 using PlayerRoles;
 using PlayerRoles.PlayableScps.Scp079;
@@ -34,7 +35,8 @@ internal sealed class ScrambleRolesAndItems(ScrambleRolesAndItemsConfig config) 
 			player.LookRotation,
 			player.Scale,
 			player.Gravity,
-			Scp079ExpTotal: null
+			Scp079ExpTotal: null,
+			IsInPocketDimension: player.HasEffect<PocketCorroding>()
 		);
 		PreviousPlayer nextPrevPlayer;
 		Player currPlayer;
@@ -54,7 +56,8 @@ internal sealed class ScrambleRolesAndItems(ScrambleRolesAndItemsConfig config) 
 				currPlayer.LookRotation,
 				currPlayer.Scale,
 				currPlayer.Gravity,
-				TryGetScp079TierManager(currPlayer.RoleBase, out Scp079TierManager? tierManager) ? tierManager?.TotalExp : null
+				Scp079ExpTotal: TryGetScp079TierManager(currPlayer.RoleBase, out Scp079TierManager? tierManager) ? tierManager?.TotalExp : null,
+				IsInPocketDimension: currPlayer.HasEffect<PocketCorroding>()
 			);
 			SetPlayerState(currPlayer, prevPlayer);
 			prevPlayer = nextPrevPlayer;
@@ -64,25 +67,31 @@ internal sealed class ScrambleRolesAndItems(ScrambleRolesAndItemsConfig config) 
 	}
 
 	private static void SetPlayerState(Player currPlayer, PreviousPlayer prevPlayer) {
-		currPlayer.SetRoleDelay(prevPlayer.Role, RoleChangeReason.RemoteAdmin, RoleSpawnFlags.None);
-		currPlayer.ClearInventory(clearAmmo: true, clearItems: true);
-		currPlayer.Health = prevPlayer.Health;
-		currPlayer.Position = prevPlayer.Position;
-		currPlayer.Rotation = prevPlayer.Rotation;
-		currPlayer.LookRotation = prevPlayer.LookRotation;
-		currPlayer.Scale = prevPlayer.Scale;
-		currPlayer.Gravity = prevPlayer.Gravity;
-		if (prevPlayer.Scp079ExpTotal is not null && TryGetScp079TierManager(currPlayer.RoleBase, out Scp079TierManager? currTierManager)) {
-			SetScp079ExpLevel(currTierManager, prevPlayer.Scp079ExpTotal.Value);
-		}
-		foreach (KeyValuePair<ItemType, ushort> ammo in prevPlayer.AllAmmo) {
-			currPlayer.Inventory.ServerAddAmmo(ammo.Key, ammo.Value);
-		}
-		// I think need to add the items after ammo so that it can handle oversized item additions.
-		foreach (ItemType item in prevPlayer.AllItems) {
-			currPlayer.AddItem(item, InventorySystem.Items.ItemAddReason.AdminCommand);
-		}
-		currPlayer.SendHint("You wake up from a dream... maybe this is who you've always been...?", duration: 4);
+		currPlayer.SetRole(prevPlayer.Role, RoleChangeReason.RemoteAdmin, RoleSpawnFlags.None);
+		Timing.CallDelayed(Timing.WaitForOneFrame, () => {
+			currPlayer.ClearInventory(clearAmmo: true, clearItems: true);
+			currPlayer.Health = prevPlayer.Health;
+			if (prevPlayer.IsInPocketDimension) {
+				currPlayer.EnableEffect<PocketCorroding>();
+			}
+			currPlayer.Position = prevPlayer.Position;
+			currPlayer.Rotation = prevPlayer.Rotation;
+			currPlayer.LookRotation = prevPlayer.LookRotation;
+			currPlayer.Scale = prevPlayer.Scale;
+			currPlayer.Gravity = prevPlayer.Gravity;
+			// Note: I tested with SCP079 and seemed like everything just did nothing, but appeared to work.
+			if (prevPlayer.Scp079ExpTotal is not null && TryGetScp079TierManager(currPlayer.RoleBase, out Scp079TierManager? currTierManager)) {
+				SetScp079ExpLevel(currTierManager, prevPlayer.Scp079ExpTotal.Value);
+			}
+			foreach (KeyValuePair<ItemType, ushort> ammo in prevPlayer.AllAmmo) {
+				currPlayer.Inventory.ServerAddAmmo(ammo.Key, ammo.Value);
+			}
+			// I think need to add the items after ammo so that it can handle oversized item additions.
+			foreach (ItemType item in prevPlayer.AllItems) {
+				currPlayer.AddItem(item, InventorySystem.Items.ItemAddReason.AdminCommand);
+			}
+			currPlayer.SendHint("You wake up from a dream... maybe this is who you've always been...?", duration: 4);
+		});
 	}
 
 	/// <summary>
@@ -105,7 +114,8 @@ internal sealed class ScrambleRolesAndItems(ScrambleRolesAndItemsConfig config) 
 		Vector2 LookRotation,
 		Vector3 Scale,
 		Vector3 Gravity,
-		int? Scp079ExpTotal
+		int? Scp079ExpTotal,
+		bool IsInPocketDimension
 	);
 }
 

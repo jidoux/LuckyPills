@@ -1,7 +1,7 @@
 namespace LuckyPills.Effects;
 
 internal sealed class InvertedMovement(InvertedMovementConfig config) : IPillEffect {
-	public bool IsEnabled(Player player) => config.IsEnabled;
+	public bool IsEnabled(Player player) => config.IsEnabled && !player.HasEffect<CustomPlayerEffects.Slowness>();
 	public string DisplayText { get; } = "You've been given inverted movement for {duration} seconds";
 	public Duration PossibleDurationRangeInclusive => new(config.MinDuration, config.MaxDuration);
 	public ushort RarityWeight => config.RarityWeight;

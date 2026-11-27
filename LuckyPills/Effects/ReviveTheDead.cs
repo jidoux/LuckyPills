@@ -2,8 +2,6 @@ using PlayerRoles;
 
 namespace LuckyPills.Effects;
 
-// TODO it was suggested that they should be revived with guns. Yeah idk about that one lol...
-// TODO test this.. I imagine it will work, but idk man
 internal sealed class ReviveTheDead(ReviveTheDeadConfig config) : IPillEffect, IDebugPickPills {
 	public bool IsEnabled(Player player) {
 		if (!config.IsEnabled || !player.IsInNonScpTeam()) {
@@ -14,7 +12,7 @@ internal sealed class ReviveTheDead(ReviveTheDeadConfig config) : IPillEffect, I
 			if (!currPlayer.IsAlive) {
 				counter++;
 			}
-			if (counter == config.NumDeadPlayersNecessaryToBeEnabled) {
+			if (counter >= config.NumDeadPlayersNecessaryToBeEnabled) {
 				return true;
 			}
 		}
@@ -30,12 +28,14 @@ internal sealed class ReviveTheDead(ReviveTheDeadConfig config) : IPillEffect, I
 			.OrderBy(_ => Random.value)
 			.Take(config.MaxDeadPlayersToRevive);
 		foreach (Player playerToRevive in playersToRevive) {
-			playerToRevive.SetRoleDelay(player.Role, RoleChangeReason.Revived, RoleSpawnFlags.AssignInventory);
-			playerToRevive.Position = player.Position;
-			// Delaying since some "next round" things can also show hint text upon respawn,
-			// but this is significantly more important to display.
-			Timing.CallDelayed(0.15f, () => {
-				playerToRevive.SendHint("Someone's Painkillers have revived the dead", duration: 5);
+			playerToRevive.SetRole(player.Role, RoleChangeReason.Revived, RoleSpawnFlags.AssignInventory);
+			Timing.CallDelayed(Timing.WaitForOneFrame, () => {
+				playerToRevive.Position = player.Position;
+				// Delaying since some "next round" things can also show hint text upon respawn,
+				// but this is significantly more important to display.
+				Timing.CallDelayed(0.15f, () => {
+					playerToRevive.SendHint("Someone's Painkillers have revived the dead", duration: 5);
+				});
 			});
 		}
 	}

@@ -1,10 +1,10 @@
 global using LabApi.Features.Wrappers;
-global using Logger = LabApi.Features.Console.Logger;
+global using MEC;
 global using UnityEngine;
-global using Random = UnityEngine.Random;
 global using static LuckyPills.PillEffectOrchestrator;
 global using static LuckyPills.SharedCode;
-global using MEC;
+global using Logger = LabApi.Features.Console.Logger;
+global using Random = UnityEngine.Random;
 using LabApi.Events.CustomHandlers;
 using LabApi.Features;
 using LabApi.Loader.Features.Plugins;

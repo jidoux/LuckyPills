@@ -1,13 +1,14 @@
+using CustomPlayerEffects;
+
 namespace LuckyPills.Effects;
 
-internal sealed class TeleportToRandomPlayer(TeleportToRandomPlayerConfig config) : IPillEffect {
-	// TODO continue testing this as its pretty iffy
+internal sealed class TeleportToRandomPlayer(TeleportToRandomPlayerConfig config) : IPillEffect, IDebugPickPills {
 	public bool IsEnabled(Player player) {
 		if (!config.IsEnabled || player.Team == PlayerRoles.Team.SCPs) {
 			return false;
 		}
 		foreach (Player currPlayer in GetAllPlayers()) {
-			if (currPlayer.IsInNonScpTeam() && currPlayer != player && IsFarAway(player.Position, currPlayer.Position)) {
+			if (currPlayer.IsInNonScpTeam() && currPlayer != player && IsFarAway(player.Position, currPlayer.Position) && !currPlayer.HasEffect<PocketCorroding>()) {
 				return true;
 			}
 		}
@@ -19,11 +20,13 @@ internal sealed class TeleportToRandomPlayer(TeleportToRandomPlayerConfig config
 
 	public void OnEnabled(Player player, int duration) {
 		Player? randomPlayer = GetAllPlayers()
-			.Where(currPlayer => currPlayer.IsInNonScpTeam() && currPlayer != player && IsFarAway(player.Position, currPlayer.Position))
+			// Trying to avoid teleporting to someone in the pocket dimension due to issues relating to
+			// exiting the pocket dimension without the pocket corroding effect.
+			.Where(currPlayer => currPlayer.IsInNonScpTeam() && currPlayer != player && IsFarAway(player.Position, currPlayer.Position) && !currPlayer.HasEffect<PocketCorroding>())
 			.OrderBy(_ => Random.value)
 			.FirstOrDefault();
-		// Trying again without the IsFarAway check just in case
-		randomPlayer ??= GetAllPlayers().FirstOrDefault(x => x.IsInNonScpTeam() && x != player);
+		// Trying again without the IsFarAway and pocket dimension check just in case
+		randomPlayer ??= GetAllPlayers().FirstOrDefault(x => x.IsInNonScpTeam() && x != player && !x.HasEffect<PocketCorroding>());
 		if (randomPlayer is null) {
 			Logger.Warn("TeleportToRandomPlayer pill triggered when there is no player. Could be because the other/last player just died, or an error in the code.");
 			return;
