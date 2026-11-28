@@ -1,10 +1,12 @@
 # LuckyPills
 
-This is a heavily modified remix of [LuckyPills made by BuildBoy12](https://github.com/BuildBoy12-SL/LuckyPills). It has the same concepts and most of its original effects, but is heavily altered beyond that with over 3x more pill effects. Licensed under [CC BY-SA 3.0 Unported](https://creativecommons.org/licenses/by-sa/3.0/deed).
+Adds \***over 100\*** randomly-selected effects which can occur when you use Painkillers.
 
-## What is it?
+LuckyPills is a configurable plugin for LabAPI which redefines Painkillers to be a mystery box. Never before has consuming Painkillers caused such unbelievable outcomes... but don't just take my word for it. Who doesn't like gambling, anyway? (in a video game) (dont gamble for real)
 
-LuckyPills is a heavily-configurable plugin for LabAPI that redefines Painkillers to be a mystery box. Never before has consuming Painkillers caused such unbelievable outcomes... but don't just take my word for it. Who doesn't like gambling, anyway? (in a video game) (dont gamble for real)
+## Disclaimer
+
+This is a heavily modified remix of [LuckyPills made by BuildBoy12](https://github.com/BuildBoy12-SL/LuckyPills). It has the same concepts and most of its original effects, but is heavily altered beyond that with over 5x more pill effects. Licensed under [CC BY-SA 3.0 Unported](https://creativecommons.org/licenses/by-sa/3.0/deed).
 
 ## Setup
 
