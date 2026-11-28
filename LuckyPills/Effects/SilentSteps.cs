@@ -5,7 +5,7 @@ internal sealed class SilentSteps(SilentStepsConfig config) : IPillEffect {
 	public string DisplayText { get; } = "You've been given silent steps for {duration} seconds";
 	public Duration PossibleDurationRangeInclusive => new(config.MinDuration, config.MaxDuration);
 	public ushort RarityWeight => config.RarityWeight;
-	public EffectCapabilities Capabilities { get; } = EffectCapabilities.CandidateForGiveAll | EffectCapabilities.GoodAsPermanent | EffectCapabilities.GoodAsPermanent;
+	public EffectCapabilities Capabilities { get; } = EffectCapabilities.CandidateForGiveAll | EffectCapabilities.GoodAsPermanent | EffectCapabilities.GoodAsPermanent | EffectCapabilities.GoodEffectPool;
 
 	public void OnEnabled(Player player, int duration) {
 		player.EnableEffect<CustomPlayerEffects.SilentWalk>(intensity: byte.MaxValue, duration: duration, addDuration: true);

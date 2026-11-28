@@ -5,7 +5,7 @@ internal sealed class AllGoodEffects(AllGoodEffectsConfig config) : IPillEffect 
 		// I did this mainly because I was scared of static initialization order issues with my singleton AllPillEffects,
 		// but this also may be better to not allocate this static field, to be honest.
 		return AllPillEffects
-			.Where(x => (x.Capabilities & EffectCapabilities.GoodEffect) == EffectCapabilities.GoodEffect)
+			.Where(x => (x.Capabilities & EffectCapabilities.EveryGoodEffect) == EffectCapabilities.EveryGoodEffect)
 			.ToArray();
 	});
 
@@ -13,7 +13,7 @@ internal sealed class AllGoodEffects(AllGoodEffectsConfig config) : IPillEffect 
 	public string DisplayText { get; } = "You've been given every good effect for {duration} seconds";
 	public Duration PossibleDurationRangeInclusive => new(config.MinDuration, config.MaxDuration);
 	public ushort RarityWeight => config.RarityWeight;
-	public EffectCapabilities Capabilities { get; } = EffectCapabilities.None;
+	public EffectCapabilities Capabilities { get; } = EffectCapabilities.GoodEffectPool;
 
 	public void OnEnabled(Player player, int duration) {
 		// Need to explicitly ensure the god mode effect activates first to prevent cola + anti cola deaths

@@ -42,7 +42,7 @@ internal sealed class EventHandlers : CustomEventsHandler {
 		LogCallIfDebug();
 		// This gets triggered no matter what role you are.
 		if (ev.Player.Role == PlayerRoles.RoleTypeId.ClassD || ev.Player.Role == PlayerRoles.RoleTypeId.Scientist) {
-			// Need to disable any possible active effects here as well.
+			// Need to disable any possible active effects here as well due to issues caused by the Player instance changing.
 			for (int i = 0; i < AllPillEffects.Length; i++) {
 				if (AllPillEffects[i] is not PeriodicGrenades && AllPillEffects[i] is not PeriodicTantrums) {
 					AllPillEffects[i].OnDisabled(ev.Player);
@@ -66,22 +66,30 @@ internal sealed class EventHandlers : CustomEventsHandler {
 		new Handcuffed(Plugin.Singleton.Config.Handcuffed).OnDisabled(ev.Target);
 	}
 
+	// I noticed this doesn't invoke OnPlayerSpawned for some reason if you're a resurrected minion. Might be bug idk.
 	public override void OnScp049ResurrectedBody(Scp049ResurrectedBodyEventArgs ev) {
+		LogCallIfDebug();
 		OnPlayerSpawnBehavior(ev.Target);
 	}
 
 	public override void OnPlayerSpawned(PlayerSpawnedEventArgs ev) {
+		LogCallIfDebug();
 		OnPlayerSpawnBehavior(ev.Player);
 	}
 
-	private static void OnPlayerSpawnBehavior(Player player, [System.Runtime.CompilerServices.CallerMemberName] string callerMethod = "") {
-		LogCallIfDebug(callerMethod);
+	private static void OnPlayerSpawnBehavior(Player player) {
 		Timing.CallDelayed(Timing.WaitForOneFrame, () => {
 			NextRoundLogicers.NextRoundLogicersBehavior(player);
 			NextRoundFastRound.NextRoundFastRoundBehavior(player);
 			NextRoundTrippyRound.NextRoundTrippyRoundBehavior(player);
+			NextRoundGoodEffectsOnly.NextRoundGoodEffectsOnlyBehavior(player);
 			Timing.RunCoroutine(CheckFalling(player));
 		});
+	}
+
+	public override void OnPlayerShootingWeapon(PlayerShootingWeaponEventArgs ev) {
+		LogCallIfDebug();
+		ShootBalls.ShouldPlayerShootBallsBehavior(ev.Player, ev.FirearmItem);
 	}
 
 	public override void OnServerItemSpawning(ItemSpawningEventArgs ev) {
@@ -107,15 +115,6 @@ internal sealed class EventHandlers : CustomEventsHandler {
 		foreach (IPillEffect effect in AllPillEffects) {
 			effect.OnRoundStarting();
 		}
-	}
-
-	public override void OnServerRoundStarted() {
-		LogCallIfDebug();
-		// I'm not 100% sure, but I think this does need to be delayed by a frame.
-		Timing.CallDelayed(Timing.WaitForOneFrame, () => {
-			NextRoundSurfaceFight.NextRoundSurfaceFightBehavior();
-			NextRoundInstaDeadman.NextRoundInstaDeadmanBehavior();
-		});
 	}
 
 	public override void OnPlayerRoomChanged(PlayerRoomChangedEventArgs ev) {
@@ -217,9 +216,6 @@ internal sealed class EventHandlers : CustomEventsHandler {
 		FutureDeathRisk.FutureDeathRiskBehavior(ev.Player);
 	}
 	public override void OnPlayerUsedItem(PlayerUsedItemEventArgs ev) {
-		FutureDeathRisk.FutureDeathRiskBehavior(ev.Player);
-	}
-	public override void OnPlayerReceivedAchievement(PlayerReceivedAchievementEventArgs ev) {
 		FutureDeathRisk.FutureDeathRiskBehavior(ev.Player);
 	}
 	public override void OnPlayerIdledTesla(PlayerIdledTeslaEventArgs ev) {

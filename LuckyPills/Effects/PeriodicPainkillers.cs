@@ -6,7 +6,7 @@ internal sealed class PeriodicPainkillers(PeriodicPainkillersConfig config) : IP
 	public bool IsEnabled(Player player) => !_allPeriodicPainkillerReceivers.Contains(player) && config.IsEnabled;
 	public string DisplayText { get; } = $"Until you die you will receive painkillers every {config.GivePillsInterval} seconds";
 	public ushort RarityWeight => config.RarityWeight;
-	public EffectCapabilities Capabilities { get; } = EffectCapabilities.CandidateForGiveAll;
+	public EffectCapabilities Capabilities { get; } = EffectCapabilities.CandidateForGiveAll | EffectCapabilities.GoodEffectPool;
 
 	public void OnEnabled(Player player, int duration) {
 		if (_allPeriodicPainkillerReceivers.Add(player)) {

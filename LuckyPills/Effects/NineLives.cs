@@ -1,12 +1,12 @@
 namespace LuckyPills.Effects;
 
-internal sealed class NineLives(NineLivesConfig config) : IPillEffect, IDebugPickPills {
+internal sealed class NineLives(NineLivesConfig config) : IPillEffect {
 	private static readonly Dictionary<Player, byte> _playersAndHowManyLivesRemaining = [];
 
 	public bool IsEnabled(Player player) => config.IsEnabled && !_playersAndHowManyLivesRemaining.ContainsKey(player);
-	public string DisplayText { get; } = "You've become a cat with 9 lives!";
+	public string DisplayText { get; } = "You've become a cat with 9 lives";
 	public ushort RarityWeight => config.RarityWeight;
-	public EffectCapabilities Capabilities { get; } = EffectCapabilities.GoodEffect;
+	public EffectCapabilities Capabilities { get; } = EffectCapabilities.EveryGoodEffect | EffectCapabilities.GoodEffectPool;
 
 	public void OnEnabled(Player player, int duration) {
 		if (!_playersAndHowManyLivesRemaining.ContainsKey(player)) {

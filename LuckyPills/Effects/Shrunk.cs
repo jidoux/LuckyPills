@@ -5,7 +5,7 @@ internal sealed class Shrunk(ShrunkConfig config) : IPillEffect {
 	public string DisplayText { get; } = "You've been shrunk for {duration} seconds";
 	public Duration PossibleDurationRangeInclusive => new(config.MinDuration, config.MaxDuration);
 	public ushort RarityWeight => config.RarityWeight;
-	public EffectCapabilities Capabilities { get; } = EffectCapabilities.GoodAsPermanent;
+	public EffectCapabilities Capabilities { get; } = EffectCapabilities.GoodAsPermanent | EffectCapabilities.GoodEffectPool;
 
 	public void OnEnabled(Player player, int duration) {
 		player.Scale = new Vector3(0.2f, 0.2f, 0.2f);

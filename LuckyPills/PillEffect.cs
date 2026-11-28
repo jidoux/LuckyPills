@@ -62,6 +62,9 @@ internal static class PillEffectOrchestrator {
 		if (NextRoundDummyPillRound.ShouldSpawnADummy(player)) {
 			return new DummyPills(Plugin.Singleton.Config.DummyPills);
 		}
+		if (GoodEffectsOnly.TryGetGoodEffectIfPlayerIsOnlyReceivingGoodEffects(player, out IPillEffect? goodEffect)) {
+			return goodEffect;
+		}
 		ushort totalWeight = 0;
 		ushort totalEnabledPills = 0;
 		for (int i = 0; i < AllPillEffects.Length; i++) {
@@ -79,6 +82,7 @@ internal static class PillEffectOrchestrator {
 		for (int i = 0; i < totalEnabledPills; i++) {
 			cumulativeWeightSum += _enabledEffects[i].RarityWeight;
 			if (randomRoll < cumulativeWeightSum) {
+				LogCallIfDebug($"GetRandomPillEffect: there are {totalEnabledPills} enabled pills with a total weight of {totalWeight}. The selected pill has a weight of {_enabledEffects[i].RarityWeight}, rolled with a {((float)_enabledEffects[i].RarityWeight / (float)totalWeight * 100f).ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)}% chance at this moment.");
 				return _enabledEffects[i];
 			}
 		}
@@ -113,11 +117,16 @@ internal static class PillEffectOrchestrator {
 		/// Used because there is 1 rare effect which gives you "all effects".
 		/// </summary>
 		CandidateForGiveAll = 1 << 1,
-		GoodEffect = 1 << 2,
+		EveryGoodEffect = 1 << 2,
 		/// <summary>
 		/// Used for a pill effect which permanently changes the player in certain ways.
 		/// </summary>
 		GoodAsPermanent = 1 << 3,
+		/// <summary>
+		/// Used for the special "next round" where every pill is good. Intentionally separate from the EveryGoodEffect
+		/// since that one gives you all the effects at once so can't give as many for it to be fun.
+		/// </summary>
+		GoodEffectPool = 1 << 4,
 	}
 
 	internal readonly struct Duration(int minimum, int maximum) {

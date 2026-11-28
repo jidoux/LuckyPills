@@ -6,7 +6,7 @@ internal sealed class AntiColaEffect(AntiColaEffectConfig config) : IPillEffect 
 	public bool IsEnabled(Player player) => config.IsEnabled;
 	public string DisplayText { get; } = "You've been given the anti-cola effect";
 	public ushort RarityWeight => config.RarityWeight;
-	public EffectCapabilities Capabilities { get; } = EffectCapabilities.GoodEffect | EffectCapabilities.CandidateForGiveAll; // Note: AntiColaEffect is GoodEffect and CandidateForGiveAll, don't give those to soda effect.
+	public EffectCapabilities Capabilities { get; } = EffectCapabilities.EveryGoodEffect | EffectCapabilities.CandidateForGiveAll | EffectCapabilities.GoodEffectPool; // Note: AntiColaEffect is GoodEffect and CandidateForGiveAll, don't give those to soda effect.
 
 	public void OnEnabled(Player player, int duration) {
 		byte currentPlayerIntensity = 0;

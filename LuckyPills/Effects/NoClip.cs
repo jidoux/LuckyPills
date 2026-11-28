@@ -8,7 +8,7 @@ internal sealed class NoClip(NoClipConfig config) : IPillEffect {
 	public string DisplayText { get; } = "You've been given Noclip for {duration} seconds";
 	public Duration PossibleDurationRangeInclusive => new(config.MinDuration, config.MaxDuration);
 	public ushort RarityWeight => config.RarityWeight;
-	public EffectCapabilities Capabilities { get; } = EffectCapabilities.None; // Yeah not touching this one ahahaha
+	public EffectCapabilities Capabilities { get; } = EffectCapabilities.GoodEffectPool;
 
 	public void OnEnabled(Player player, int duration) {
 		FpcNoclip.PermitPlayer(player.ReferenceHub);

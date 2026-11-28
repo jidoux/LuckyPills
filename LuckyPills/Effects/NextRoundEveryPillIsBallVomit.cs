@@ -29,7 +29,7 @@ internal sealed class NextRoundEveryPillIsBallVomit(NextRoundEveryPillIsBallVomi
 		}
 		LogCallIfDebug();
 		ActivateEffect(player, godModeInstance, showPillMessage: false);
-		if (Random.Range(0, 2) == 1) { // not sure the cleanest way to write 50% chances but this is 50% chance
+		if (FiftyPercentChance()) {
 			ActivateEffect(player, ballVomitInstance);
 		}
 		else {

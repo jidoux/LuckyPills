@@ -117,19 +117,17 @@ internal sealed class DummyPills(DummyPillsConfig config) : IPillEffect {
 
 	private static void RemoveDummy(Player player) {
 		if (player.IsDummy) { // In case the dummy died, cleaning everything up just to be safe.
-			Player? playerWhoOwnedTheDummy = null;
 			foreach (KeyValuePair<Player, DummyInfo> item in _dummies) {
 				if (item.Value.Dummy == player) {
-					playerWhoOwnedTheDummy = item.Key;
-					break;
+					// the item.Key is the player who owned the dummy.
+					_dummies.Remove(item.Key);
+					if (!player.IsDestroyed) {
+						NetworkServer.Destroy(player.GameObject);
+					}
 				}
 			}
-			if (playerWhoOwnedTheDummy is not null) {
-				_dummies.Remove(playerWhoOwnedTheDummy);
-				NetworkServer.Destroy(player.GameObject);
-			}
 		}
-		if (_dummies.Remove(player, out DummyInfo dummy)) {
+		if (_dummies.Remove(player, out DummyInfo dummy) && !dummy.Dummy.IsDestroyed) {
 			NetworkServer.Destroy(dummy.Dummy.GameObject);
 		}
 	}

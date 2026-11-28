@@ -1,11 +1,11 @@
 namespace LuckyPills.Effects;
 
 internal sealed class God(GodConfig config) : IPillEffect {
-	public bool IsEnabled(Player player) => config.IsEnabled && !Warhead.IsDetonated && !Warhead.IsDetonationInProgress;
+	public bool IsEnabled(Player player) => config.IsEnabled && !Warhead.IsDetonated && !Warhead.IsDetonationInProgress && !player.IsGodModeEnabled;
 	public string DisplayText { get; } = "You've been given god mode for {duration} seconds";
 	public Duration PossibleDurationRangeInclusive => new(config.MinDuration, config.MaxDuration);
 	public ushort RarityWeight => config.RarityWeight;
-	public EffectCapabilities Capabilities { get; } = EffectCapabilities.CandidateForGiveAll | EffectCapabilities.GoodEffect;
+	public EffectCapabilities Capabilities { get; } = EffectCapabilities.CandidateForGiveAll | EffectCapabilities.EveryGoodEffect | EffectCapabilities.GoodEffectPool;
 
 	public void OnEnabled(Player player, int duration) {
 		player.IsGodModeEnabled = true;

@@ -9,6 +9,7 @@ using PlayerRoles.PlayableScps.Scp079;
 using RelativePositioning;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
+using System.Runtime.CompilerServices;
 using ThrowableItem = InventorySystem.Items.ThrowableProjectiles.ThrowableItem;
 
 namespace LuckyPills;
@@ -26,7 +27,7 @@ internal static class SharedCode {
 		Vector3 scale = scaleInput ?? DefaultPlayerScale;
 
 		ItemType itemType = ItemType.SCP244a;
-		if (Random.Range(0, 2) == 1) { // not sure the cleanest way to write 50% chances but this is 50% chance
+		if (FiftyPercentChance()) {
 			itemType = ItemType.SCP244b;
 		}
 
@@ -219,6 +220,10 @@ internal static class SharedCode {
 		}
 	}
 
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
+	public static bool FiftyPercentChance() {
+		return Random.Range(0, 2) == 1;
+	}
 	public static string AddDurationToHintText(string displayText, float duration) =>
 		displayText.Replace("{duration}", ((int)Math.Floor(duration)).ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal);
 

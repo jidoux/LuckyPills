@@ -2,7 +2,7 @@ using PlayerRoles;
 
 namespace LuckyPills.Effects;
 
-internal sealed class ReviveTheDead(ReviveTheDeadConfig config) : IPillEffect, IDebugPickPills {
+internal sealed class ReviveTheDead(ReviveTheDeadConfig config) : IPillEffect {
 	public bool IsEnabled(Player player) {
 		if (!config.IsEnabled || !player.IsInNonScpTeam()) {
 			return false;
@@ -20,7 +20,7 @@ internal sealed class ReviveTheDead(ReviveTheDeadConfig config) : IPillEffect, I
 	}
 	public string DisplayText { get; } = "You've revived the dead";
 	public ushort RarityWeight => config.RarityWeight;
-	public EffectCapabilities Capabilities { get; } = EffectCapabilities.None;
+	public EffectCapabilities Capabilities { get; } = EffectCapabilities.GoodEffectPool;
 
 	public void OnEnabled(Player player, int duration) {
 		IEnumerable<Player> playersToRevive = GetAllPlayers()
@@ -43,7 +43,7 @@ internal sealed class ReviveTheDead(ReviveTheDeadConfig config) : IPillEffect, I
 
 internal sealed class ReviveTheDeadConfig {
 	public bool IsEnabled { get; set; } = true;
-	public ushort RarityWeight { get; set; } = 30;
+	public ushort RarityWeight { get; set; } = 10;
 	public int NumDeadPlayersNecessaryToBeEnabled { get; set; } = 3;
 	public int MaxDeadPlayersToRevive { get; set; } = 999;
 }

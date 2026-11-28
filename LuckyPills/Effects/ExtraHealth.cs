@@ -4,7 +4,7 @@ internal sealed class ExtraHealth(ExtraHealthConfig config) : IPillEffect {
 	public bool IsEnabled(Player player) => player.Health < 101f && config.IsEnabled;
 	public string DisplayText { get; } = "You've been permanently given extra health";
 	public ushort RarityWeight => config.RarityWeight;
-	public EffectCapabilities Capabilities { get; } = EffectCapabilities.CandidateForGiveAll | EffectCapabilities.GoodEffect;
+	public EffectCapabilities Capabilities { get; } = EffectCapabilities.CandidateForGiveAll | EffectCapabilities.EveryGoodEffect | EffectCapabilities.GoodEffectPool;
 
 	public void OnEnabled(Player player, int duration) {
 		int healthAmountToGive = config.AmountOfHealthToGive;

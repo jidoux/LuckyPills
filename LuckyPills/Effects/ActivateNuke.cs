@@ -13,7 +13,12 @@ internal sealed class ActivateNuke(ActivateNukeConfig config) : IPillEffect {
 		Timing.CallDelayed(Timing.WaitForOneFrame, () => {
 			Warhead.LeverStatus = true; // Turning on the nuke in nuke room
 			Warhead.IsAuthorized = true; // Unlocking the surface panel
-			Warhead.Start(isAutomatic: false, suppressSubtitles: false, activator: player);
+			if (Random.value < 0.005f) {
+				Warhead.Detonate();
+			}
+			else {
+				Warhead.Start(isAutomatic: false, suppressSubtitles: false, activator: player);
+			}
 		});
 	}
 }

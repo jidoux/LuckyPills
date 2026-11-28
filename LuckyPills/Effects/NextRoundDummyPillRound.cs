@@ -13,7 +13,7 @@ internal sealed class NextRoundDummyPillRound(NextRoundDummyPillRoundConfig conf
 		!_nextRoundDummyPillRound && config.IsEnabled && Plugin.Singleton.Config.DummyPills.IsEnabled;
 	public string DisplayText { get; } = "Something special will happen next round...";
 	public ushort RarityWeight => config.RarityWeight;
-	public EffectCapabilities Capabilities { get; } = EffectCapabilities.None;
+	public EffectCapabilities Capabilities { get; } = EffectCapabilities.GoodEffectPool;
 
 	public void OnEnabled(Player player, int duration) {
 		IsSpecialEventHappeningNextRound = true;
@@ -23,7 +23,7 @@ internal sealed class NextRoundDummyPillRound(NextRoundDummyPillRoundConfig conf
 	public static bool ShouldSpawnADummy(Player player) {
 		// Technically this checks if the effect is enabled since _thisRoundDummyPillRound is only true if its enabled.
 		// Need to check the dummy pills instance for being enabled as well in case the player already has a dummy behind them.
-		return _thisRoundDummyPillRound && _dummyPillsInstance.Value.IsEnabled(player) && Random.Range(1, 3) == 2; // 50% chance
+		return _thisRoundDummyPillRound && _dummyPillsInstance.Value.IsEnabled(player) && FiftyPercentChance();
 	}
 
 	public void OnRoundStarting() {

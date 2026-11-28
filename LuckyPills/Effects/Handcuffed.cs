@@ -33,7 +33,7 @@ internal sealed class Handcuffed(HandcuffedConfig config) : IPillEffect {
 
 internal sealed class HandcuffedConfig {
 	public bool IsEnabled { get; set; } = true;
-	public int MinDuration { get; set; } = 30;
-	public int MaxDuration { get; set; } = 70;
+	public int MinDuration { get; set; } = 25;
+	public int MaxDuration { get; set; } = 60;
 	public ushort RarityWeight { get; set; } = 50;
 }

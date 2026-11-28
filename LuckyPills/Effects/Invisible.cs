@@ -8,7 +8,7 @@ internal sealed class Invisible(InvisibleConfig config) : IPillEffect {
 	public string DisplayText { get; } = "You've been turned invisible for {duration} seconds";
 	public Duration PossibleDurationRangeInclusive => new(config.MinDuration, config.MaxDuration);
 	public ushort RarityWeight => config.RarityWeight;
-	public EffectCapabilities Capabilities { get; } = EffectCapabilities.None; // Not having this in good effects since it was more fun when the good effect player was visible.
+	public EffectCapabilities Capabilities { get; } = EffectCapabilities.GoodEffectPool; // Not having this in EveryGoodEffect since it was more fun when the good effect player was visible.
 
 	public void OnEnabled(Player player, int duration) {
 		_invisiblePlayersWithInfoArea.Add(player, player.InfoArea);

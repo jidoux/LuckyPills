@@ -3,11 +3,10 @@ namespace LuckyPills.Effects;
 internal sealed class EveryPickupTurnsIntoPainkillers(EveryPickupTurnsIntoPainkillersConfig config) : IPillEffect {
 	private static readonly HashSet<Player> _playersWhoCanOnlyPickUpPillsForTheRestOfTheGame = [];
 
-	public bool IsEnabled(Player player) =>
-		!_playersWhoCanOnlyPickUpPillsForTheRestOfTheGame.Contains(player) && config.IsEnabled;
+	public bool IsEnabled(Player player) => !_playersWhoCanOnlyPickUpPillsForTheRestOfTheGame.Contains(player) && config.IsEnabled;
 	public string DisplayText { get; } = "Every item you pick up until the end of the game will turn into painkillers";
 	public ushort RarityWeight => config.RarityWeight;
-	public EffectCapabilities Capabilities { get; } = EffectCapabilities.None;
+	public EffectCapabilities Capabilities { get; } = EffectCapabilities.GoodEffectPool;
 
 	public void OnEnabled(Player player, int duration) {
 		_playersWhoCanOnlyPickUpPillsForTheRestOfTheGame.Add(player);

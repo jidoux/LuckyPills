@@ -21,7 +21,7 @@ internal sealed class SwapPositions(SwapPositionsConfig config) : IPillEffect {
 
 	public string DisplayText { get; } = "You've swapped positions with another random player";
 	public ushort RarityWeight => config.RarityWeight;
-	public EffectCapabilities Capabilities { get; } = EffectCapabilities.None;
+	public EffectCapabilities Capabilities { get; } = EffectCapabilities.GoodEffectPool;
 
 	public void OnEnabled(Player player, int duration) {
 		// Trying to avoid teleporting to someone in the pocket dimension due to issues relating to

@@ -8,7 +8,7 @@ internal sealed class NextRoundFastRound(NextRoundFastRoundConfig config) : IPil
 		!_nextRoundFastRound && config.IsEnabled;
 	public string DisplayText { get; } = "Something special will happen next round...";
 	public ushort RarityWeight => config.RarityWeight;
-	public EffectCapabilities Capabilities { get; } = EffectCapabilities.None;
+	public EffectCapabilities Capabilities { get; } = EffectCapabilities.GoodEffectPool;
 
 	public void OnEnabled(Player player, int duration) {
 		IsSpecialEventHappeningNextRound = true;

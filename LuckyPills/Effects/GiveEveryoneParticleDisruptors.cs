@@ -26,5 +26,5 @@ internal sealed class GiveEveryoneParticleDisruptors(GiveEveryoneParticleDisrupt
 
 internal sealed class GiveEveryoneParticleDisruptorsConfig {
 	public bool IsEnabled { get; set; } = true;
-	public ushort RarityWeight { get; set; } = 20; // TODO ensure this rate is fine.
+	public ushort RarityWeight { get; set; } = 30;
 }

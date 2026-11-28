@@ -18,7 +18,7 @@ internal sealed class GiveO5Keycard(GiveO5KeycardConfig config) : IPillEffect {
 	}
 	public string DisplayText { get; } = "You've been given an 05 keycard";
 	public ushort RarityWeight => config.RarityWeight;
-	public EffectCapabilities Capabilities { get; } = EffectCapabilities.CandidateForGiveAll | EffectCapabilities.GoodEffect;
+	public EffectCapabilities Capabilities { get; } = EffectCapabilities.CandidateForGiveAll | EffectCapabilities.EveryGoodEffect | EffectCapabilities.GoodEffectPool;
 
 	public void OnEnabled(Player player, int duration) {
 		player.ForceEquip(ItemType.KeycardO5);

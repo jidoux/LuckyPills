@@ -22,7 +22,7 @@ internal sealed class BecomeGuard(BecomeGuardConfig config) : IPillEffect {
 	}
 	public string DisplayText { get; } = "You and someone else have became Facility Guards";
 	public ushort RarityWeight => config.RarityWeight;
-	public EffectCapabilities Capabilities { get; } = EffectCapabilities.None;
+	public EffectCapabilities Capabilities { get; } = EffectCapabilities.GoodEffectPool;
 
 	public void OnEnabled(Player player, int duration) {
 		Player guardBuddy = GetAllPlayers()

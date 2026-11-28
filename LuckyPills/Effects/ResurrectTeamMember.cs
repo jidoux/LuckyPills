@@ -34,7 +34,7 @@ internal sealed class ResurrectTeamMember(ResurrectTeamMemberConfig config) : IP
 	}
 	public string DisplayText { get; } = "You've resurrected a fallen team member";
 	public ushort RarityWeight => config.RarityWeight;
-	public EffectCapabilities Capabilities { get; } = EffectCapabilities.GoodEffect;
+	public EffectCapabilities Capabilities { get; } = EffectCapabilities.EveryGoodEffect | EffectCapabilities.GoodEffectPool;
 
 	public void OnEnabled(Player player, int duration) {
 		KeyValuePair<Player, RoleAndTeamInfo> respawnPlayerInfo = _killedPlayers

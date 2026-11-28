@@ -4,9 +4,9 @@ using Mirror;
 namespace LuckyPills.Effects;
 
 internal sealed class DestroyAllDoors(DestroyAllDoorsConfig config) : IPillEffect {
-	private static bool _wasEveryDoorBrokenAlready = false;
+	public static bool WasEveryDoorBrokenAlready = false;
 
-	public bool IsEnabled(Player player) => !_wasEveryDoorBrokenAlready && !Warhead.IsDetonationInProgress && config.IsEnabled;
+	public bool IsEnabled(Player player) => !WasEveryDoorBrokenAlready && !Warhead.IsDetonationInProgress && config.IsEnabled;
 	public string DisplayText { get; } = "You've destroyed every door";
 	public ushort RarityWeight => config.RarityWeight;
 	public EffectCapabilities Capabilities { get; } = EffectCapabilities.CandidateForGiveAll;
@@ -16,7 +16,7 @@ internal sealed class DestroyAllDoors(DestroyAllDoorsConfig config) : IPillEffec
 	}
 
 	private static void DestroyAllTheDoors() {
-		_wasEveryDoorBrokenAlready = true;
+		WasEveryDoorBrokenAlready = true;
 		foreach (DoorVariant doorVariant in Map.Doors.Select(x => x.Base)) {
 			if (doorVariant is Interactables.Interobjects.BreakableDoor damagableDoor) {
 				damagableDoor.ServerDamage(float.MaxValue, DoorDamageType.ServerCommand);
@@ -32,7 +32,7 @@ internal sealed class DestroyAllDoors(DestroyAllDoorsConfig config) : IPillEffec
 	}
 
 	private static void UnsetDestroyedDoors() {
-		_wasEveryDoorBrokenAlready = false;
+		WasEveryDoorBrokenAlready = false;
 	}
 
 	public void OnRoundStarting() {

@@ -3,11 +3,11 @@ namespace LuckyPills.Effects;
 internal sealed class BecomeABomb(BecomeABombConfig config) : IPillEffect {
 	private static readonly HashSet<Player> _playersSpawningBombs = [];
 
-	public bool IsEnabled(Player player) => !_playersSpawningBombs.Contains(player) && config.IsEnabled;
+	public bool IsEnabled(Player player) => !_playersSpawningBombs.Contains(player) && config.IsEnabled && !player.IsGodModeEnabled;
 	public string DisplayText { get; } = "You've become a bomb for {duration} seconds";
 	public Duration PossibleDurationRangeInclusive => new(config.MinDuration, config.MaxDuration);
 	public ushort RarityWeight => config.RarityWeight;
-	public EffectCapabilities Capabilities { get; } = EffectCapabilities.None;
+	public EffectCapabilities Capabilities { get; } = EffectCapabilities.GoodEffectPool;
 
 	public void OnEnabled(Player player, int duration) {
 		_playersSpawningBombs.Add(player);
