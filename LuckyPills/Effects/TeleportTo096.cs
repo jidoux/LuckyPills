@@ -1,3 +1,4 @@
+using CustomPlayerEffects;
 using PlayerRoles;
 
 namespace LuckyPills.Effects;
@@ -29,6 +30,9 @@ internal sealed class TeleportTo096(TeleportTo096Config config) : IPillEffect {
 		if (randomScp096 is null) {
 			Logger.Warn("TeleportTo096 pill triggered when there is no SCP-096. Could be because SCP-096 just died, or an error in the code.");
 			return;
+		}
+		if (randomScp096.HasEffect<PocketCorroding>()) { // Just in case.. I mean you never know lol
+			player.EnableEffect<PocketCorroding>();
 		}
 		player.Position = randomScp096.Position + Vector3.up; // not sure if the +1 is needed for this.. some other teleports sent you thru the floor.
 	}

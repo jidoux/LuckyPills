@@ -1,3 +1,4 @@
+using CustomPlayerEffects;
 using LightContainmentZoneDecontamination;
 using MapGeneration;
 
@@ -20,12 +21,10 @@ internal sealed class TeleportToRandomRoom(TeleportToRandomRoomConfig config) : 
 		RoomName.HczArmory,
 		RoomName.Lcz330,
 		RoomName.Lcz173,
-		RoomName.Pocket,
 		RoomName.LczArmory,
 		RoomName.Lcz914,
 		RoomName.HczAcroamaticAbatement,
 		RoomName.EzGateB, // Spawns kinda in a wall dont want to to write custom code for this
-		RoomName.HczRampTunnel, // Spawns kinda in the floor dont want to write custom code for this (although it would just be another Vector3.up)
 		RoomName.EzCollapsedTunnel,
 	];
 
@@ -45,7 +44,15 @@ internal sealed class TeleportToRandomRoom(TeleportToRandomRoomConfig config) : 
 		}
 		while (_roomsToAvoid.Contains(randomRoom?.Name) || (Decontamination.Status == DecontaminationController.DecontaminationStatus.Forced && randomRoom?.Zone == FacilityZone.LightContainment));
 		if (randomRoom is not null) {
-			player.Position = randomRoom.Position + Vector3.up;
+			if (randomRoom.Name == RoomName.Pocket) {
+				player.EnableEffect<PocketCorroding>();
+			}
+			else if (randomRoom.Name == RoomName.HczRampTunnel) {
+				player.Position = randomRoom.Position + Vector3.up + Vector3.up;
+			}
+			else {
+				player.Position = randomRoom.Position + Vector3.up;
+			}
 		}
 		else {
 			Logger.Info("RandomRoom is null somehow in TeleportToRandomRoom - should be impossible/bug.");

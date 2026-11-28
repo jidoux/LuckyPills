@@ -8,7 +8,7 @@ internal sealed class TeleportToRandomPlayer(TeleportToRandomPlayerConfig config
 			return false;
 		}
 		foreach (Player currPlayer in GetAllPlayers()) {
-			if (currPlayer.IsInNonScpTeam() && currPlayer != player && IsFarAway(player.Position, currPlayer.Position) && !currPlayer.HasEffect<PocketCorroding>()) {
+			if (currPlayer.IsInNonScpTeam() && currPlayer != player && IsFarAway(player.Position, currPlayer.Position)) {
 				return true;
 			}
 		}
@@ -20,16 +20,16 @@ internal sealed class TeleportToRandomPlayer(TeleportToRandomPlayerConfig config
 
 	public void OnEnabled(Player player, int duration) {
 		Player? randomPlayer = GetAllPlayers()
-			// Trying to avoid teleporting to someone in the pocket dimension due to issues relating to
-			// exiting the pocket dimension without the pocket corroding effect.
-			.Where(currPlayer => currPlayer.IsInNonScpTeam() && currPlayer != player && IsFarAway(player.Position, currPlayer.Position) && !currPlayer.HasEffect<PocketCorroding>())
+			.Where(currPlayer => currPlayer.IsInNonScpTeam() && currPlayer != player && IsFarAway(player.Position, currPlayer.Position))
 			.OrderBy(_ => Random.value)
 			.FirstOrDefault();
-		// Trying again without the IsFarAway and pocket dimension check just in case
-		randomPlayer ??= GetAllPlayers().FirstOrDefault(x => x.IsInNonScpTeam() && x != player && !x.HasEffect<PocketCorroding>());
+		randomPlayer ??= GetAllPlayers().FirstOrDefault(x => x.IsInNonScpTeam() && x != player);
 		if (randomPlayer is null) {
 			Logger.Warn("TeleportToRandomPlayer pill triggered when there is no player. Could be because the other/last player just died, or an error in the code.");
 			return;
+		}
+		if (randomPlayer.HasEffect<PocketCorroding>()) { // Just in case.. I mean you never know lol
+			player.EnableEffect<PocketCorroding>();
 		}
 		player.Position = randomPlayer.Position + Vector3.up; // not sure if the +1 is needed for this.. some other teleports sent you thru the floor.
 	}
