@@ -13,7 +13,7 @@ internal sealed class PocketDimension(PocketDimensionConfig config) : IPillEffec
 			SendPlayerToPocketDimension(player);
 		}
 		else {
-			SendEveryoneToPocketDimension();
+			SendEveryoneToPocketDimension(player);
 		}
 	}
 
@@ -22,11 +22,16 @@ internal sealed class PocketDimension(PocketDimensionConfig config) : IPillEffec
 		player.EnableEffect<CustomPlayerEffects.PocketCorroding>();
 	}
 
-	private static void SendEveryoneToPocketDimension() {
+	private static void SendEveryoneToPocketDimension(Player player) {
 		foreach (Player currPlayer in GetAllPlayers()) {
 			if (currPlayer.IsAlive && currPlayer.Role != PlayerRoles.RoleTypeId.Scp079) {
 				currPlayer.EnableEffect<CustomPlayerEffects.PocketCorroding>();
-				currPlayer.SendHint("Someone's Painkillers have sent everyone to the Pocket Dimension", duration: 4);
+				if (currPlayer != player) {
+					currPlayer.SendHint("Someone's Painkillers have sent everyone to the Pocket Dimension", duration: 4);
+				}
+				else if (currPlayer == player) {
+					player.SendHint("You sent everyone to the Pocket Dimension", duration: 4);
+				}
 			}
 		}
 	}

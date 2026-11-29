@@ -23,7 +23,7 @@ internal sealed class Mutate(MutateConfig config) : IPillEffect {
 	public string DisplayText { get; } = "You've been mutated for {duration} seconds";
 	public Duration PossibleDurationRangeInclusive => new(config.MinDuration, config.MaxDuration);
 	public ushort RarityWeight => config.RarityWeight;
-	public EffectCapabilities Capabilities { get; } = EffectCapabilities.None;
+	public EffectCapabilities Capabilities { get; } = EffectCapabilities.GoodAsPermanent;
 
 	public void OnEnabled(Player player, int duration) {
 		if (!_cachedRoles.ContainsKey(player)) {
