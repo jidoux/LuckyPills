@@ -214,7 +214,7 @@ internal static class SharedCode {
 
 			if (player.IsAlive && !player.IsNoclipEnabled && player.Position.y <= -1000f) {
 				Logger.Info($"CheckFalling: Player fell out of the map at position: {player.Position.ToPreciseString()}. Killing.");
-				player.Kill("You've been detected to be out of the map. Goodbye.");
+				player.Kill("You fell too far into the abyss.");
 				yield break;
 			}
 		}

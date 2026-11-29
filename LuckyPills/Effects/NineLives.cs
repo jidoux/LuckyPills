@@ -39,5 +39,5 @@ internal sealed class NineLives(NineLivesConfig config) : IPillEffect {
 
 internal sealed class NineLivesConfig {
 	public bool IsEnabled { get; set; } = true;
-	public ushort RarityWeight { get; set; } = 10;
+	public ushort RarityWeight { get; set; } = 25;
 }

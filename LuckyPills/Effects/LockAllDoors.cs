@@ -31,5 +31,5 @@ internal sealed class LockAllDoorsConfig {
 	public bool IsEnabled { get; set; } = true;
 	public int MinDuration { get; set; } = 10;
 	public int MaxDuration { get; set; } = 34;
-	public ushort RarityWeight { get; set; } = 50;
+	public ushort RarityWeight { get; set; } = 40;
 }

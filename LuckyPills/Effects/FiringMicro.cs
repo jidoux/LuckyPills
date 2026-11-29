@@ -103,6 +103,6 @@ internal sealed class FiringMicro(FiringMicroConfig config) : IPillEffect {
 
 internal sealed class FiringMicroConfig {
 	public bool IsEnabled { get; set; } = true;
-	public ushort RarityWeight { get; set; } = 50;
+	public ushort RarityWeight { get; set; } = 30; // Strong effect akin to BecomeABomb, so making it as rare as that one.
 	public byte PercentChanceToUseTheStrongAttack { get; set; } = 25;
 }

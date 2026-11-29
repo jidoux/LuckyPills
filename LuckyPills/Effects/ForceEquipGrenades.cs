@@ -47,6 +47,6 @@ internal sealed class ForceEquipGrenades(ForceEquipGrenadesConfig config) : IPil
 
 internal sealed class ForceEquipGrenadesConfig {
 	public bool IsEnabled { get; set; } = true;
-	public ushort RarityWeight { get; set; } = 75;
+	public ushort RarityWeight { get; set; } = 50;
 	public int Interval { get; set; } = 5;
 }

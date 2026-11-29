@@ -21,5 +21,5 @@ internal sealed class OpCom45(OpCom45Config config) : IPillEffect {
 
 internal sealed class OpCom45Config {
 	public bool IsEnabled { get; set; } = true;
-	public ushort RarityWeight { get; set; } = 40;
+	public ushort RarityWeight { get; set; } = 30; // Keeping this at a similar rarity to the BecomeABomb because its just so crazy strong.
 }
