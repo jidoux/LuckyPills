@@ -12,8 +12,12 @@ internal sealed class EveryPickupTurnsIntoPainkillers(EveryPickupTurnsIntoPainki
 		_playersWhoCanOnlyPickUpPillsForTheRestOfTheGame.Add(player);
 	}
 
-	// NOTE: I decided that this should NOT call OnDisabled, and instead it will actually be active until the
-	// rest of the game. However if it did call OnDisabled it would just remove the player from the HashSet.
+	public void OnDisabled(Player player) {
+		// I only want to stop this effect during a round if the player leaves the game.
+		if (player.IsDestroyed) {
+			_playersWhoCanOnlyPickUpPillsForTheRestOfTheGame.Remove(player);
+		}
+	}
 
 	public static bool ShouldPickupTurnIntoPills(Player player) => _playersWhoCanOnlyPickUpPillsForTheRestOfTheGame.Contains(player);
 

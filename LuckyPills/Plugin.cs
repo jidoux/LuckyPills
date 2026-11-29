@@ -13,6 +13,9 @@ using LabApi.Loader.Features.Plugins.Enums;
 namespace LuckyPills;
 
 internal sealed class Plugin : Plugin<Config> {
+	public Plugin() {
+		Singleton = this;
+	}
 	public static Plugin Singleton { get; private set; } = null!; // Used in case I need to access the config internally/globally.
 
 	public override string Name => "LuckyPills";
@@ -29,16 +32,24 @@ internal sealed class Plugin : Plugin<Config> {
 
 	public override LoadPriority Priority => LoadPriority.Medium; // Its LoadPriority.Medium by default; I figure explicitness is fine.
 
+	public override void LoadConfigs() {
+		base.LoadConfigs();
+
+		LogCallIfDebug();
+		PillEffectOrchestrator.SetupPillEffects();
+		LuckyPills.Effects.FiringMicro.SetupSpecializedEventsHandlers();
+	}
+
 	public EventHandlers Events { get; } = new();
 
 
 	public override void Enable() {
-		Singleton = this;
-		PillEffectOrchestrator.SetupPillEffects();
+		LogCallIfDebug();
 		CustomHandlersManager.RegisterEventsHandler(Events);
 	}
 
 	public override void Disable() {
+		LogCallIfDebug();
 		CustomHandlersManager.UnregisterEventsHandler(Events);
 		Singleton = null!;
 	}

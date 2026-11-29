@@ -24,6 +24,7 @@ internal sealed class Config {
 	public DeathCounterConfig DeathCounter { get; set; } = new();
 	public DestroyAllDoorsConfig DestroyAllDoors { get; set; } = new();
 	public DismembermentConfig Dismemberment { get; set; } = new();
+	public DisplayNextPillConfig DisplayNextPill { get; set; } = new();
 	public DummyPillsConfig DummyPills { get; set; } = new();
 	public DuplicateInventoryConfig DuplicateInventory { get; set; } = new();
 	public EnsnaredConfig Ensnared { get; set; } = new();
@@ -32,6 +33,7 @@ internal sealed class Config {
 	public ExplodeConfig Explode { get; set; } = new();
 	public EveryPickupTurnsIntoPainkillersConfig EveryPickupTurnsIntoPainkillers { get; set; } = new();
 	public FillInventoryWithPillsConfig FillInventoryWithPills { get; set; } = new();
+	public FiringMicroConfig FiringMicro { get; set; } = new();
 	public FlashedConfig Flashed { get; set; } = new();
 	public FlashVomitConfig FlashVomit { get; set; } = new();
 	public FlattenedConfig Flattened { get; set; } = new();
@@ -39,6 +41,7 @@ internal sealed class Config {
 	public FutureDeathRiskConfig FutureDeathRisk { get; set; } = new();
 	public GhostConfig Ghost { get; set; } = new();
 	public GiantConfig Giant { get; set; } = new();
+	public GiveCandyConfig GiveCandy { get; set; } = new();
 	public GiveEveryonePillsConfig GiveEveryonePills { get; set; } = new();
 	public GiveEveryoneParticleDisruptorsConfig GiveEveryoneParticleDisruptors { get; set; } = new();
 	public GiveEveryoneBallVomitConfig GiveEveryoneBallVomit { get; set; } = new();
@@ -58,6 +61,7 @@ internal sealed class Config {
 	public GiveEveryoneAksConfig GiveEveryoneAks { get; set; } = new();
 	public LightBulbVomitConfig LightBulbVomit { get; set; } = new();
 	public LightweightConfig Lightweight { get; set; } = new();
+	public LockAllDoorsConfig LockAllDoors { get; set; } = new();
 	public LowGravityConfig LowGravity { get; set; } = new();
 	public MassFogConfig MassFog { get; set; } = new();
 	public MutateConfig Mutate { get; set; } = new();
@@ -80,6 +84,7 @@ internal sealed class Config {
 	public PeriodicTantrumsConfig PeriodicTantrums { get; set; } = new();
 	public PermanentPlayerChangesConfig PermanentPlayerChanges { get; set; } = new();
 	public PocketDimensionConfig PocketDimension { get; set; } = new();
+	public ReceiveRandomItemConfig ReceiveRandomItem { get; set; } = new();
 	public PoisonedConfig Poisoned { get; set; } = new();
 	public ResurrectTeamMemberConfig ResurrectTeamMember { get; set; } = new();
 	public ReviveTheDeadConfig ReviveTheDead { get; set; } = new();

@@ -14,7 +14,7 @@ internal sealed class PermanentPlayerChanges(PermanentPlayerChangesConfig config
 	// tracking for duplicates.
 	public bool IsEnabled(Player player) => !_playersWithPermanentEffectsThisRound.Contains(player) && config.IsEnabled;
 	public ushort RarityWeight => config.RarityWeight;
-	public EffectCapabilities Capabilities { get; } = EffectCapabilities.GoodEffectPool;
+	public EffectCapabilities Capabilities { get; } = EffectCapabilities.None; // Kept out of GoodEffectPool intentionally since the candidates are already pulled
 
 	public void OnEnabled(Player player, int duration) {
 		_playersWithPermanentEffectsThisRound.Add(player);

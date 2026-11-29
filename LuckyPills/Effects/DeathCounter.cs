@@ -22,7 +22,7 @@ internal sealed class DeathCounter(DeathCounterConfig config) : IPillEffect {
 			_playersCurrentlyDying.Add(player);
 			// Atypical reverse for loop since its just meant to count down seconds, so it starts from base.SecondsToDeath - 1 and ends at 1
 			for (int i = secondsToDeath; i > 0; i--) {
-				if (!player.IsAlive) {
+				if (!player.IsAlive || player.IsDestroyed) {
 					yield break;
 				}
 				player.SendHint($"{i}...", duration: 1f);

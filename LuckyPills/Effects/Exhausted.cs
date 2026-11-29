@@ -1,6 +1,6 @@
 namespace LuckyPills.Effects;
 
-internal sealed class Exhausted(ExhaustedConfig config) : IPillEffect {
+internal sealed class Exhausted(ExhaustedConfig config) : IPillEffect, IDebugPickPills {
 	public bool IsEnabled(Player player) => config.IsEnabled && !player.HasEffect<CustomPlayerEffects.Exhausted>();
 	public string DisplayText { get; } = "You've become exhausted for {duration} seconds";
 	public Duration PossibleDurationRangeInclusive => new(config.MinDuration, config.MaxDuration);

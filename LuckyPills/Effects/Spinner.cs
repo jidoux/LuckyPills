@@ -36,7 +36,7 @@ internal sealed class Spinner(SpinnerConfig config) : IPillEffect {
 			float elapsed = 0f;
 
 			do {
-				if (!player.IsAlive) {
+				if (!player.IsAlive || player.IsDestroyed) {
 					yield break;
 				}
 

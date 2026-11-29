@@ -1,19 +1,11 @@
 namespace LuckyPills.Effects;
 
-internal sealed class DuplicateInventory(DuplicateInventoryConfig config) : IPillEffect {
+internal sealed class DuplicateInventory(DuplicateInventoryConfig config) : IPillEffect, IDebugPickPills {
 	public bool IsEnabled(Player player) {
-		if (!config.IsEnabled) {
+		if (!config.IsEnabled || player.Inventory.UserInventory.Items.Count < 5) {
 			return false;
 		}
-
-		byte count = 0;
-		foreach (Item item in player.Items) {
-			count++;
-			if (count > 4) {
-				return true;
-			}
-		}
-		return false;
+		return true;
 	}
 	public string DisplayText { get; } = "Your inventory has been duplicated";
 	public ushort RarityWeight => config.RarityWeight;

@@ -14,7 +14,12 @@ internal sealed class GiveOPItem(GiveOPItemConfig config) : IPillEffect {
 	public EffectCapabilities Capabilities { get; } = EffectCapabilities.CandidateForGiveAll | EffectCapabilities.EveryGoodEffect | EffectCapabilities.GoodEffectPool;
 
 	public void OnEnabled(Player player, int duration) {
-		player.ForceEquip(_itemPool.RandomItem());
+		if (player.IsInventoryFull) { // Possible due to the every effect interaction which can give multiple items after taking away the pill.
+			player.SpawnItemBelow(_itemPool.RandomItem());
+		}
+		else {
+			player.ForceEquip(_itemPool.RandomItem());
+		}
 	}
 }
 

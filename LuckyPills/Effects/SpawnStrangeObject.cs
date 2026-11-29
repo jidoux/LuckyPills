@@ -25,7 +25,7 @@ internal sealed class SpawnStrangeObject(SpawnStrangeObjectConfig config) : IPil
 		toy.Type = (PrimitiveType)Random.Range(0, 4); // I only want to use a sphere, capsule, cylinder, or cube
 		toy.Color = Random.ColorHSV(0f, 1f, 0.7f, 1f, 0.7f, 1f);
 
-		// Before scaling, cube and sphere = 1 unit tall, capsule and cylinder = 2 units.
+		// Before scaling the cube and sphere = 1 unit tall, capsule and cylinder = 2 units.
 		float topOffset = toy.Type is PrimitiveType.Capsule or PrimitiveType.Cylinder ? scale : scale * 0.5f;
 
 		// Dropping the toy so it spawns on the floor
@@ -44,5 +44,5 @@ internal sealed class SpawnStrangeObjectConfig {
 	public bool IsEnabled { get; set; } = true;
 	public int MinDuration { get; set; } = 60;
 	public int MaxDuration { get; set; } = 300;
-	public ushort RarityWeight { get; set; } = 75;
+	public ushort RarityWeight { get; set; } = 85;
 }

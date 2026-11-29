@@ -21,7 +21,12 @@ internal sealed class GiveO5Keycard(GiveO5KeycardConfig config) : IPillEffect {
 	public EffectCapabilities Capabilities { get; } = EffectCapabilities.CandidateForGiveAll | EffectCapabilities.EveryGoodEffect | EffectCapabilities.GoodEffectPool;
 
 	public void OnEnabled(Player player, int duration) {
-		player.ForceEquip(ItemType.KeycardO5);
+		if (player.IsInventoryFull) { // Possible due to the every effect interaction which can give multiple items after taking away the pill.
+			player.SpawnItemBelow(ItemType.KeycardO5);
+		}
+		else {
+			player.ForceEquip(ItemType.KeycardO5);
+		}
 	}
 }
 

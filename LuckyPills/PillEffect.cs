@@ -31,21 +31,23 @@ internal static class PillEffectOrchestrator {
 	/// This is global for performance reasons. A better data type for it would be IReadOnlyCollection, but using an array for perf.
 	/// I'm also keeping this here due to static initialization order with _enabledEffects.
 	/// </summary>
-	public static IPillEffect[] AllPillEffects { get; private set; } = PillEffectPopulator.GetAllPillEffects();
+	public static IPillEffect[] AllPillEffects { get; private set; } = null!;
 
 	/// <summary>
 	/// This is populated of all enabled effects everytime a Painkiller is used. i want to initialize its size to the
 	/// possible max to avoid overhead later on.
 	/// </summary>
-	private static readonly IPillEffect[] _enabledEffects = new IPillEffect[AllPillEffects.Length];
+	private static IPillEffect[] _enabledEffects = null!;
+	public static int EnabledEffectsLength => _enabledEffects.Length;
 	public static bool IsSpecialEventHappeningNextRound { get; set; } = false;
 
 	/// <summary>
-	/// This gets called right when the plugin is ready/config loads. This is how I both cache all pill effects at startup
+	/// This gets called right when the config loads. This is how I both cache all pill effects at startup
 	/// and have each pill effect instance read the config value.
 	/// </summary>
 	public static void SetupPillEffects() {
 		AllPillEffects = PillEffectPopulator.GetAllPillEffects();
+		_enabledEffects = new IPillEffect[AllPillEffects.Length];
 	}
 
 	public static void RunRandom(Player player) {
@@ -58,12 +60,15 @@ internal static class PillEffectOrchestrator {
 		ActivateEffect(player, selectedEffect);
 	}
 
-	private static IPillEffect? GetRandomPillEffect(Player player) {
+	public static IPillEffect? GetRandomPillEffect(Player player) {
 		if (NextRoundDummyPillRound.ShouldSpawnADummy(player)) {
 			return new DummyPills(Plugin.Singleton.Config.DummyPills);
 		}
 		if (GoodEffectsOnly.TryGetGoodEffectIfPlayerIsOnlyReceivingGoodEffects(player, out IPillEffect? goodEffect)) {
 			return goodEffect;
+		}
+		if (DisplayNextPill.WasThisPillPredetermined(player, out IPillEffect? predeterminedEffect)) {
+			return predeterminedEffect;
 		}
 		ushort totalWeight = 0;
 		ushort totalEnabledPills = 0;

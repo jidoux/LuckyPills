@@ -6,7 +6,7 @@ internal sealed class Mutate(MutateConfig config) : IPillEffect {
 	private readonly Dictionary<Player, RoleTypeId> _cachedRoles = [];
 
 	public bool IsEnabled(Player player) {
-		if (!config.IsEnabled || player.Team == Team.SCPs) {
+		if (!config.IsEnabled || player.Team == Team.SCPs || _cachedRoles.ContainsKey(player)) {
 			return false;
 		}
 		byte counter = 0;
@@ -28,19 +28,16 @@ internal sealed class Mutate(MutateConfig config) : IPillEffect {
 	public void OnEnabled(Player player, int duration) {
 		if (!_cachedRoles.ContainsKey(player)) {
 			_cachedRoles.Add(player, player.Role);
+			player.DropAllItems();
+			player.SetRole(RoleTypeId.Scp0492, RoleChangeReason.ItemUsage, RoleSpawnFlags.None);
 		}
-		player.DropAllItems();
-		player.SetRole(RoleTypeId.Scp0492, RoleChangeReason.ItemUsage, RoleSpawnFlags.None);
 	}
 
 	public void OnDisabled(Player player) {
-		if (_cachedRoles.TryGetValue(player, out RoleTypeId role)) {
+		if (_cachedRoles.Remove(player, out RoleTypeId role) && player.IsAlive && !player.IsDestroyed && player.Role == RoleTypeId.Scp0492) {
 			// Always remove them from the role cache, but if they are dead or became someone other than SCP-049-2,
 			// then just dont touch their role.
-			_cachedRoles.Remove(player);
-			if (player.IsAlive && player.Role == RoleTypeId.Scp0492) {
-				player.SetRole(role, RoleChangeReason.ItemUsage, RoleSpawnFlags.None);
-			}
+			player.SetRole(role, RoleChangeReason.ItemUsage, RoleSpawnFlags.None);
 		}
 	}
 

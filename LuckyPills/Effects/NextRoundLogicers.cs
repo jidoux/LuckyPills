@@ -10,7 +10,7 @@ internal sealed class NextRoundLogicers(NextRoundLogicersConfig config) : IPillE
 		!_giveDClassLogicersNextRound && config.IsEnabled;
 	public string DisplayText { get; } = "Something special will happen next round...";
 	public ushort RarityWeight => config.RarityWeight;
-	public EffectCapabilities Capabilities { get; } = EffectCapabilities.GoodEffectPool;
+	public EffectCapabilities Capabilities { get; } = EffectCapabilities.None;
 
 	public void OnEnabled(Player player, int duration) {
 		IsSpecialEventHappeningNextRound = true;

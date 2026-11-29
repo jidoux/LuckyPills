@@ -8,7 +8,7 @@ internal sealed class NextRoundGoodEffectsOnly(NextRoundGoodEffectsOnlyConfig co
 		&& !_nextRoundGoodEffectsOnly && Plugin.Singleton.Config.GoodEffectsOnly.IsEnabled && config.IsEnabled;
 	public string DisplayText { get; } = "Something special will happen next round...";
 	public ushort RarityWeight => config.RarityWeight;
-	public EffectCapabilities Capabilities { get; } = EffectCapabilities.GoodEffectPool;
+	public EffectCapabilities Capabilities { get; } = EffectCapabilities.None;
 
 	public void OnEnabled(Player player, int duration) {
 		IsSpecialEventHappeningNextRound = true;

@@ -9,10 +9,6 @@ internal sealed class OneHealth(OneHealthConfig config) : IPillEffect {
 	public void OnEnabled(Player player, int duration) {
 		player.MaxHealth = 1;
 	}
-
-	public void OnDisabled(Player player) {
-		player.MaxHealth = 100f;
-	}
 }
 
 internal sealed class OneHealthConfig {

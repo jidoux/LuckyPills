@@ -26,5 +26,5 @@ internal sealed class TriggerEveryElevator(TriggerEveryElevatorConfig config) : 
 
 internal sealed class TriggerEveryElevatorConfig {
 	public bool IsEnabled { get; set; } = true;
-	public ushort RarityWeight { get; set; } = 20;
+	public ushort RarityWeight { get; set; } = 50;
 }

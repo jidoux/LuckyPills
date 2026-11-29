@@ -52,7 +52,7 @@ internal sealed class DummyPills(DummyPillsConfig config) : IPillEffect {
 			int dummyId = dummyInfo.LifeId;
 			Player dummy = dummyInfo.Dummy;
 
-			while (player.IsAlive && dummy.LifeId == dummyId && dummy.IsAlive && _dummies.ContainsKey(player)) {
+			while (_dummies.ContainsKey(player) && player.IsAlive && !player.IsDestroyed && dummy.LifeId == dummyId && dummy.IsAlive && !dummy.IsDestroyed) {
 				Item? item = dummy.ForceEquip(ItemType.Painkillers);
 				yield return Timing.WaitForSeconds(1);
 				if (item is not null && dummy.LifeId == dummyId) {
@@ -88,7 +88,7 @@ internal sealed class DummyPills(DummyPillsConfig config) : IPillEffect {
 				dummy.Position = player.Position + player.Rotation * Vector3.back * followDistance;
 			}
 
-			while (_dummies.ContainsKey(player) && player.IsAlive && dummy.LifeId == dummyId && dummy.IsAlive) {
+			while (_dummies.ContainsKey(player) && player.IsAlive && !player.IsDestroyed && dummy.LifeId == dummyId && dummy.IsAlive && !dummy.IsDestroyed) {
 				Vector3 toPlayer = player.Position - dummy.Position;
 				float distance = toPlayer.magnitude;
 
@@ -124,6 +124,7 @@ internal sealed class DummyPills(DummyPillsConfig config) : IPillEffect {
 					if (!player.IsDestroyed) {
 						NetworkServer.Destroy(player.GameObject);
 					}
+					break; // Can't enumerate any more since we modified the collection
 				}
 			}
 		}

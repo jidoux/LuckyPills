@@ -53,11 +53,35 @@ internal sealed class EventHandlers : CustomEventsHandler {
 
 	public override void OnPlayerPickingUpItem(PlayerPickingUpItemEventArgs ev) {
 		LogCallIfDebug();
-		if (EveryPickupTurnsIntoPainkillers.ShouldPickupTurnIntoPills(ev.Player)) {
+		if (ShouldCancelPickingUpItem(ev.Player)) {
 			ev.IsAllowed = false;
 			ev.Pickup.Destroy();
-			ev.Player.AddItem(ItemType.Painkillers, InventorySystem.Items.ItemAddReason.PickedUp);
 		}
+	}
+
+	public override void OnPlayerPickingUpScp330(PlayerPickingUpScp330EventArgs ev) {
+		LogCallIfDebug();
+		if (ShouldCancelPickingUpItem(ev.Player)) {
+			ev.IsAllowed = false;
+			ev.CandyPickup.Destroy();
+		}
+	}
+
+	public override void OnPlayerPickingUpArmor(PlayerPickingUpArmorEventArgs ev) {
+		LogCallIfDebug();
+		if (ShouldCancelPickingUpItem(ev.Player)) {
+			ev.IsAllowed = false;
+			ev.BodyArmorPickup.Destroy();
+		}
+	}
+
+	private static bool ShouldCancelPickingUpItem(Player player) {
+		if (EveryPickupTurnsIntoPainkillers.ShouldPickupTurnIntoPills(player)) {
+			LogCallIfDebug();
+			player.AddItem(ItemType.Painkillers, InventorySystem.Items.ItemAddReason.PickedUp);
+			return true;
+		}
+		return false;
 	}
 
 	// I figure this is safe to avoid any manipulation with the handcuffed effect.

@@ -8,7 +8,7 @@ internal sealed class FillInventoryWithPills(FillInventoryWithPillsConfig config
 
 	public void OnEnabled(Player player, int duration) {
 		for (int i = 0; i < 8; i++) {
-			player.AddItem(ItemType.Painkillers, InventorySystem.Items.ItemAddReason.AdminCommand);
+			player.AddItem(ItemType.Painkillers);
 		}
 	}
 }

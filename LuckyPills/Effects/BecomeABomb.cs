@@ -7,7 +7,7 @@ internal sealed class BecomeABomb(BecomeABombConfig config) : IPillEffect {
 	public string DisplayText { get; } = "You've become a bomb for {duration} seconds";
 	public Duration PossibleDurationRangeInclusive => new(config.MinDuration, config.MaxDuration);
 	public ushort RarityWeight => config.RarityWeight;
-	public EffectCapabilities Capabilities { get; } = EffectCapabilities.GoodEffectPool;
+	public EffectCapabilities Capabilities { get; } = EffectCapabilities.None;
 
 	public void OnEnabled(Player player, int duration) {
 		_playersSpawningBombs.Add(player);

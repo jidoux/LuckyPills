@@ -12,6 +12,9 @@ internal sealed class DestroyAllDoors(DestroyAllDoorsConfig config) : IPillEffec
 	public EffectCapabilities Capabilities { get; } = EffectCapabilities.CandidateForGiveAll;
 
 	public void OnEnabled(Player player, int duration) {
+		if (WasEveryDoorBrokenAlready) {
+			return; // Just in case - mostly just added due to the DisplayNextPill effect
+		}
 		DestroyAllTheDoors();
 	}
 
@@ -31,12 +34,8 @@ internal sealed class DestroyAllDoors(DestroyAllDoorsConfig config) : IPillEffec
 		}
 	}
 
-	private static void UnsetDestroyedDoors() {
-		WasEveryDoorBrokenAlready = false;
-	}
-
 	public void OnRoundStarting() {
-		UnsetDestroyedDoors();
+		WasEveryDoorBrokenAlready = false;
 	}
 }
 

@@ -4,7 +4,9 @@ internal sealed class NextRoundDummyPillRound(NextRoundDummyPillRoundConfig conf
 	private static bool _nextRoundDummyPillRound = false;
 	private static bool _thisRoundDummyPillRound = false;
 
-	// Concerned about static initializer + config initializer timings so just making this Lazy.
+	// Concerned about static initializer + config initializer timings so just making this Lazy. Also intentionally
+	// making this static in spite of the issues it will cause with reloading configs mid-round because fixing that
+	// issue will be annoying for very little benefit.
 	private static readonly Lazy<DummyPills> _dummyPillsInstance = new(static () => {
 		return new(Plugin.Singleton.Config.DummyPills);
 	});
@@ -13,7 +15,7 @@ internal sealed class NextRoundDummyPillRound(NextRoundDummyPillRoundConfig conf
 		!_nextRoundDummyPillRound && config.IsEnabled && Plugin.Singleton.Config.DummyPills.IsEnabled;
 	public string DisplayText { get; } = "Something special will happen next round...";
 	public ushort RarityWeight => config.RarityWeight;
-	public EffectCapabilities Capabilities { get; } = EffectCapabilities.GoodEffectPool;
+	public EffectCapabilities Capabilities { get; } = EffectCapabilities.None;
 
 	public void OnEnabled(Player player, int duration) {
 		IsSpecialEventHappeningNextRound = true;

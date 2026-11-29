@@ -3,6 +3,8 @@ using System.Diagnostics.CodeAnalysis;
 namespace LuckyPills.Effects;
 
 internal sealed class GoodEffectsOnly(GoodEffectsOnlyConfig config) : IPillEffect {
+	// Intentionally making this static in spite of the issues it will cause with reloading configs mid-round because fixing that
+	// issue will be annoying for very little benefit.
 	private static readonly Lazy<IPillEffect[]> _effectCandidates = new(static () => {
 		// I did this mainly because I was scared of static initialization order issues with my singleton AllPillEffects,
 		// but this also may be better to not allocate this static field, to be honest.
@@ -22,8 +24,12 @@ internal sealed class GoodEffectsOnly(GoodEffectsOnlyConfig config) : IPillEffec
 		_playersReceivingGoodEffects.Add(player);
 	}
 
-	// NOTE: I decided that this should NOT call OnDisabled, and instead it will actually be active until the
-	// rest of the game. However if it did call OnDisabled it would just remove the player from the HashSet.
+	public void OnDisabled(Player player) {
+		// I only want to stop this effect during a round if the player leaves the game.
+		if (player.IsDestroyed) {
+			_playersReceivingGoodEffects.Remove(player);
+		}
+	}
 
 	public static bool TryGetGoodEffectIfPlayerIsOnlyReceivingGoodEffects(Player player, [NotNullWhen(true)] out IPillEffect? goodEffect) {
 		goodEffect = null;

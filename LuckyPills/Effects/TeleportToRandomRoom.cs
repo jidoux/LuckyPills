@@ -5,8 +5,8 @@ using MapGeneration;
 namespace LuckyPills.Effects;
 
 // TODO test this for the surface update.
-internal sealed class TeleportToRandomRoom(TeleportToRandomRoomConfig config) : IPillEffect {
-	public bool IsEnabled(Player player) => config.IsEnabled && !player.IsNoclipEnabled;
+internal sealed class TeleportToRandomRoom(TeleportToRandomRoomConfig config) : IPillEffect, IDebugPickPills {
+	public bool IsEnabled(Player player) => config.IsEnabled && !player.IsNoclipEnabled && !Warhead.IsDetonated && !Warhead.IsDetonationInProgress;
 	public string DisplayText { get; } = "You've been teleported to a random room";
 	public ushort RarityWeight => config.RarityWeight;
 	public EffectCapabilities Capabilities { get; } = EffectCapabilities.None; // Kept out of GoodEffectPool since its still possible to TP to HczWaysideIncinerator
@@ -42,7 +42,7 @@ internal sealed class TeleportToRandomRoom(TeleportToRandomRoomConfig config) : 
 				return;
 			}
 		}
-		while (_roomsToAvoid.Contains(randomRoom?.Name) || (Decontamination.Status == DecontaminationController.DecontaminationStatus.Forced && randomRoom?.Zone == FacilityZone.LightContainment));
+		while (_roomsToAvoid.Contains(randomRoom?.Name) || (Decontamination.Status == DecontaminationController.DecontaminationStatus.Forced && randomRoom?.Zone == FacilityZone.LightContainment) || !IsFarAway(player.Position, randomRoom?.Position));
 		if (randomRoom is not null) {
 			if (randomRoom.Name == RoomName.Pocket) {
 				player.EnableEffect<PocketCorroding>();

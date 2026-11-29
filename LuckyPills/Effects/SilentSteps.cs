@@ -10,10 +10,6 @@ internal sealed class SilentSteps(SilentStepsConfig config) : IPillEffect {
 	public void OnEnabled(Player player, int duration) {
 		player.EnableEffect<CustomPlayerEffects.SilentWalk>(intensity: byte.MaxValue, duration: duration, addDuration: true);
 	}
-
-	public void OnDisabled(Player player) {
-		player.Gravity = DefaultPlayerGravity;
-	}
 }
 
 internal sealed class SilentStepsConfig {

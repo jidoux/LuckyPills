@@ -11,7 +11,7 @@ internal sealed class AntiColaEffect(AntiColaEffectConfig config) : IPillEffect 
 	public void OnEnabled(Player player, int duration) {
 		byte currentPlayerIntensity = 0;
 		if (player.TryGetEffect<AntiScp207>(out AntiScp207? effect)) {
-			currentPlayerIntensity = effect?.Intensity ?? 0; // my ide says this can return null somehow...
+			currentPlayerIntensity = effect.Intensity;
 		}
 
 		byte intensityToSet = currentPlayerIntensity;

@@ -38,7 +38,7 @@ internal static class SharedCode {
 	public static IEnumerator<float> RunGrenadeVomit(Player player, float duration, float grenadesPerSecond, ItemType itemType) {
 		float delayTime = 1f / grenadesPerSecond;
 		for (int i = 0; i < duration * grenadesPerSecond; i++) {
-			if (!player.IsAlive) {
+			if (!player.IsAlive || player.IsDestroyed) {
 				yield break;
 			}
 
@@ -204,8 +204,8 @@ internal static class SharedCode {
 		return player.Gravity == DefaultPlayerGravity && player.Scale == DefaultPlayerScale;
 	}
 
-	public static bool IsFarAway(Vector3 position1, Vector3 position2, float distance = 40f) {
-		return Vector3.Distance(position1, position2) > distance;
+	public static bool IsFarAway(Vector3? position1, Vector3? position2, float distance = 40f) {
+		return position1.HasValue && position2.HasValue && Vector3.Distance(position1.Value, position2.Value) > distance;
 	}
 
 	public static IEnumerator<float> CheckFalling(Player player) {
@@ -224,6 +224,7 @@ internal static class SharedCode {
 	public static bool FiftyPercentChance() {
 		return Random.Range(0, 2) == 1;
 	}
+
 	public static string AddDurationToHintText(string displayText, float duration) =>
 		displayText.Replace("{duration}", ((int)Math.Floor(duration)).ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal);
 

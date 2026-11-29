@@ -13,20 +13,7 @@ internal sealed class ResurrectTeamMember(ResurrectTeamMemberConfig config) : IP
 			return false;
 		}
 		foreach (KeyValuePair<Player, RoleAndTeamInfo> item in _killedPlayers) {
-			// I noticed that leaving the server triggers OnPlayerDying, and either way if someone dies and then leaves
-			// the server, they should no longer be eligible for resurrection.
-			bool playerStillInServer = false;
-			foreach (Player currPlayer in GetAllPlayers()) {
-				if (currPlayer == item.Key) {
-					playerStillInServer = true;
-					break;
-				}
-			}
-			if (!playerStillInServer) {
-				_killedPlayers.Remove(item.Key);
-				break;
-			}
-			if (!item.Key.IsAlive && item.Value.Team == player.Team && item.Key != player) {
+			if (!item.Key.IsAlive && !item.Key.IsDestroyed && item.Value.Team == player.Team && item.Key != player) {
 				return true;
 			}
 		}
@@ -38,7 +25,7 @@ internal sealed class ResurrectTeamMember(ResurrectTeamMemberConfig config) : IP
 
 	public void OnEnabled(Player player, int duration) {
 		KeyValuePair<Player, RoleAndTeamInfo> respawnPlayerInfo = _killedPlayers
-			.Where(x => x.Value.Team == player.Team && !x.Key.IsAlive)
+			.Where(x => x.Value.Team == player.Team && !x.Key.IsAlive && !x.Key.IsDestroyed)
 			.OrderBy(_ => Random.value)
 			.FirstOrDefault();
 		if (respawnPlayerInfo.Equals(default(KeyValuePair<Player, RoleAndTeamInfo>))) {

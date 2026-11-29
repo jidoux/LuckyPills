@@ -1,7 +1,7 @@
 namespace LuckyPills.Effects;
 
 internal sealed class AllVomitEffects(AllVomitEffectsConfig config) : IPillEffect {
-	private static readonly Lazy<IPillEffect[]> _effectCandidates = new(static () => {
+	private readonly Lazy<IPillEffect[]> _effectCandidates = new(static () => {
 		// I did this mainly because I was scared of static initialization order issues with my singleton AllPillEffects,
 		// but this also may be better to not allocate this static field, to be honest.
 		return AllPillEffects
