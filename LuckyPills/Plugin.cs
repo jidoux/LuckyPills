@@ -37,7 +37,6 @@ internal sealed class Plugin : Plugin<Config> {
 
 		LogCallIfDebug();
 		PillEffectOrchestrator.SetupPillEffects();
-		LuckyPills.Effects.FiringMicro.SetupSpecializedEventsHandlers();
 	}
 
 	public EventHandlers Events { get; } = new();

@@ -19,7 +19,7 @@ internal sealed class Spinner(SpinnerConfig config) : IPillEffect {
 	}
 
 	// Called when player dies or whatever, so its reasonable to do this even though its technically infinite.
-	public void OnDisabled(Player player) {
+	public void OnDisabled(Player player, bool playerDying = false) {
 		_allSpinningPlayers.Remove(player);
 	}
 
@@ -36,7 +36,7 @@ internal sealed class Spinner(SpinnerConfig config) : IPillEffect {
 			float elapsed = 0f;
 
 			do {
-				if (!player.IsAlive || player.IsDestroyed) {
+				if (player.IsDestroyed || !player.IsAlive) {
 					yield break;
 				}
 

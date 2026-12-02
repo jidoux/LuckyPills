@@ -33,19 +33,35 @@ internal sealed class EventHandlers : CustomEventsHandler {
 
 		// There were situations where players would die as a different size and respawn at that size.
 		foreach (IPillEffect effect in AllPillEffects) {
-			effect.OnDisabled(ev.Player);
+			effect.OnDisabled(ev.Player, playerDying: true);
 		}
 		ResurrectTeamMember.PlayerDied(ev.Player);
 	}
 
 	public override void OnPlayerEscaping(PlayerEscapingEventArgs ev) {
 		LogCallIfDebug();
+		if (DummyPills.IsCurrentPlayerSomeonesDummy(ev.Player)) {
+			// I realized the dummies can escape which isn't really intended :)
+			ev.IsAllowed = false;
+		}
 		// This gets triggered no matter what role you are.
 		if (ev.Player.Role == PlayerRoles.RoleTypeId.ClassD || ev.Player.Role == PlayerRoles.RoleTypeId.Scientist) {
 			// Need to disable any possible active effects here as well due to issues caused by the Player instance changing.
 			for (int i = 0; i < AllPillEffects.Length; i++) {
-				if (AllPillEffects[i] is not PeriodicGrenades && AllPillEffects[i] is not PeriodicTantrums) {
-					AllPillEffects[i].OnDisabled(ev.Player);
+				switch (AllPillEffects[i]) {
+					case PeriodicGrenades:
+					case PeriodicTantrums:
+					case PeriodicPainkillers:
+					case ReplenishingGrenades:
+					case DummyPills:
+					case ShootBalls:
+					case NineLives:
+					case FutureDeathRisk:
+					case RoomWhichKillsYou:
+						break;
+					default:
+						AllPillEffects[i].OnDisabled(ev.Player);
+						break;
 				}
 			}
 		}
@@ -74,6 +90,15 @@ internal sealed class EventHandlers : CustomEventsHandler {
 			ev.BodyArmorPickup.Destroy();
 		}
 	}
+
+	public override void OnPlayerDroppingItem(PlayerDroppingItemEventArgs ev) {
+		FiringMicro.ShouldPreventItemChanging(droppingItemEventArgs: ev);
+	}
+
+	public override void OnPlayerChangingItem(PlayerChangingItemEventArgs ev) {
+		FiringMicro.ShouldPreventItemChanging(changingItemEventArgs: ev);
+	}
+
 
 	private static bool ShouldCancelPickingUpItem(Player player) {
 		if (EveryPickupTurnsIntoPainkillers.ShouldPickupTurnIntoPills(player)) {
@@ -233,6 +258,13 @@ internal sealed class EventHandlers : CustomEventsHandler {
 	public override void OnPlayerShotWeapon(PlayerShotWeaponEventArgs ev) {
 		FutureDeathRisk.FutureDeathRiskBehavior(ev.Player);
 	}
+
+	public override void OnPlayerLeavingPocketDimension(PlayerLeavingPocketDimensionEventArgs ev) {
+		if (SurviveThePocketDimension.ShouldPlayerSurviveThisPocketDimensionEscape(ev.Player)) {
+			ev.IsSuccessful = true;
+		}
+	}
+
 	public override void OnPlayerLeftPocketDimension(PlayerLeftPocketDimensionEventArgs ev) {
 		FutureDeathRisk.FutureDeathRiskBehavior(ev.Player);
 	}
@@ -338,6 +370,7 @@ internal sealed class EventHandlers : CustomEventsHandler {
 		FutureDeathRisk.FutureDeathRiskBehavior(ev.Player);
 	}
 	public override void OnPlayerThrewProjectile(PlayerThrewProjectileEventArgs ev) {
+		ReplenishingGrenades.PlayerThrewProjectileShouldGiveAnother(ev.Player);
 		FutureDeathRisk.FutureDeathRiskBehavior(ev.Player);
 	}
 	public override void OnPlayerDamagedShootingTarget(PlayerDamagedShootingTargetEventArgs ev) {

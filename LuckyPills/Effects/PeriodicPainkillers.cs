@@ -4,7 +4,7 @@ internal sealed class PeriodicPainkillers(PeriodicPainkillersConfig config) : IP
 	private static readonly HashSet<Player> _allPeriodicPainkillerReceivers = [];
 
 	public bool IsEnabled(Player player) => !_allPeriodicPainkillerReceivers.Contains(player) && config.IsEnabled;
-	public string DisplayText { get; } = $"Until you die you will receive painkillers every {config.GivePillsInterval} seconds";
+	public string DisplayText { get; } = $"You will receive painkillers every {config.GivePillsInterval} seconds";
 	public ushort RarityWeight => config.RarityWeight;
 	public EffectCapabilities Capabilities { get; } = EffectCapabilities.CandidateForGiveAll | EffectCapabilities.GoodEffectPool;
 
@@ -18,7 +18,7 @@ internal sealed class PeriodicPainkillers(PeriodicPainkillersConfig config) : IP
 	}
 
 	// Called when player dies or whatever, so its reasonable to do this even though its technically infinite.
-	public void OnDisabled(Player player) {
+	public void OnDisabled(Player player, bool playerDying = false) {
 		_allPeriodicPainkillerReceivers.Remove(player);
 	}
 

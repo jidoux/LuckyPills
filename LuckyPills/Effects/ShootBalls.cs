@@ -9,16 +9,16 @@ internal sealed class ShootBalls(ShootBallsConfig config) : IPillEffect {
 
 	public void OnEnabled(Player player, int duration) {
 		ItemType itemType = ItemType.SCP018;
-		string hintText = "Until you die your guns will also shoot out balls";
+		string hintText = "Your guns will also shoot out balls";
 		if (FiftyPercentChance()) {
 			itemType = ItemType.GrenadeHE;
-			hintText = "Until you die your guns will also shoot out grenades";
+			hintText = "Your guns will also shoot out grenades";
 		}
 		player.SendHint(hintText);
 		_playersWithItemTypeToShoot.Add(player, itemType);
 	}
 
-	public void OnDisabled(Player player) {
+	public void OnDisabled(Player player, bool playerDying = false) {
 		_playersWithItemTypeToShoot.Remove(player);
 	}
 

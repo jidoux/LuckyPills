@@ -1,6 +1,6 @@
 namespace LuckyPills.Effects;
 
-internal sealed class ReceiveRandomItem(ReceiveRandomItemConfig config) : IPillEffect, IDebugPickPills {
+internal sealed class ReceiveRandomItem(ReceiveRandomItemConfig config) : IPillEffect {
 	public bool IsEnabled(Player player) => config.IsEnabled;
 	public string DisplayText { get; } = "You've been given a random item";
 	public ushort RarityWeight => config.RarityWeight;

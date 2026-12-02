@@ -12,7 +12,7 @@ internal sealed class OpenAnything(OpenAnythingConfig config) : IPillEffect {
 		player.IsBypassEnabled = true;
 	}
 
-	public void OnDisabled(Player player) {
+	public void OnDisabled(Player player, bool playerDying = false) {
 		player.IsBypassEnabled = false;
 	}
 }

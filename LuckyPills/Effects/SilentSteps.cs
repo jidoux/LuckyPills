@@ -16,5 +16,5 @@ internal sealed class SilentStepsConfig {
 	public bool IsEnabled { get; set; } = true;
 	public int MinDuration { get; set; } = 30;
 	public int MaxDuration { get; set; } = 240;
-	public ushort RarityWeight { get; set; } = 85;
+	public ushort RarityWeight { get; set; } = 70; // Kinda lame effect so not putting it at 100
 }

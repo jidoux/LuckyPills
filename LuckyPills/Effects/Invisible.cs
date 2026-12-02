@@ -16,7 +16,7 @@ internal sealed class Invisible(InvisibleConfig config) : IPillEffect {
 		player.InfoArea = 0;
 	}
 
-	public void OnDisabled(Player player) {
+	public void OnDisabled(Player player, bool playerDying = false) {
 		if (_invisiblePlayersWithInfoArea.Remove(player, out PlayerInfoArea playerInfoArea) && player.IsAlive) {
 			player.InfoArea = playerInfoArea;
 

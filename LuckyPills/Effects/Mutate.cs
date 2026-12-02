@@ -2,7 +2,7 @@ using PlayerRoles;
 
 namespace LuckyPills.Effects;
 
-internal sealed class Mutate(MutateConfig config) : IPillEffect {
+internal sealed class Mutate(MutateConfig config) : IPillEffect, IDebugPickPills {
 	private readonly Dictionary<Player, RoleTypeId> _cachedRoles = [];
 
 	public bool IsEnabled(Player player) {
@@ -33,8 +33,8 @@ internal sealed class Mutate(MutateConfig config) : IPillEffect {
 		}
 	}
 
-	public void OnDisabled(Player player) {
-		if (_cachedRoles.Remove(player, out RoleTypeId role) && player.IsAlive && !player.IsDestroyed && player.Role == RoleTypeId.Scp0492) {
+	public void OnDisabled(Player player, bool playerDying = false) {
+		if (_cachedRoles.Remove(player, out RoleTypeId role) && !player.IsDestroyed && player.IsAlive && player.Role == RoleTypeId.Scp0492 && !playerDying) {
 			// Always remove them from the role cache, but if they are dead or became someone other than SCP-049-2,
 			// then just dont touch their role.
 			player.SetRole(role, RoleChangeReason.ItemUsage, RoleSpawnFlags.None);

@@ -38,7 +38,7 @@ internal static class SharedCode {
 	public static IEnumerator<float> RunGrenadeVomit(Player player, float duration, float grenadesPerSecond, ItemType itemType) {
 		float delayTime = 1f / grenadesPerSecond;
 		for (int i = 0; i < duration * grenadesPerSecond; i++) {
-			if (!player.IsAlive || player.IsDestroyed) {
+			if (player.IsDestroyed || !player.IsAlive) {
 				yield break;
 			}
 
@@ -139,7 +139,7 @@ internal static class SharedCode {
 	}
 
 	public static Item? ForceEquip(this Player? player, ItemType itemType, ItemAddReason itemAddReason = ItemAddReason.AdminCommand) {
-		if (player is null) {
+		if (player is null || player.IsDestroyed) {
 			return null;
 		}
 		Item? item = player.AddItem(itemType, itemAddReason);
@@ -194,6 +194,13 @@ internal static class SharedCode {
 		}
 	}
 
+	public static void SpawnAmmoBelow(this Player player, ItemType ammoType, ushort quantity) {
+		Pickup? pickup = Pickup.Create(ammoType, player.Position);
+		if (pickup is AmmoPickup ammoPickup) {
+			ammoPickup.Ammo = quantity;
+		}
+	}
+
 	public static readonly Vector3 DefaultPlayerGravity = new(0f, -19.6f, 0f);
 	public static readonly Vector3 DefaultPlayerScale = Vector3.one;
 	/// <summary>
@@ -209,7 +216,7 @@ internal static class SharedCode {
 	}
 
 	public static IEnumerator<float> CheckFalling(Player player) {
-		while (player.IsAlive && !player.IsDestroyed) {
+		while (!player.IsDestroyed && player.IsAlive) {
 			yield return Timing.WaitForSeconds(30f);
 
 			if (player.IsAlive && !player.IsNoclipEnabled && player.Position.y <= -1000f) {

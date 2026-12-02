@@ -2,7 +2,7 @@ using CustomPlayerEffects;
 
 namespace LuckyPills.Effects;
 
-internal sealed class TeleportToRandomPlayer(TeleportToRandomPlayerConfig config) : IPillEffect, IDebugPickPills {
+internal sealed class TeleportToRandomNonScp(TeleportToRandomNonScpConfig config) : IPillEffect, IDebugPickPills {
 	public bool IsEnabled(Player player) {
 		if (!config.IsEnabled || player.Team == PlayerRoles.Team.SCPs) {
 			return false;
@@ -25,7 +25,7 @@ internal sealed class TeleportToRandomPlayer(TeleportToRandomPlayerConfig config
 			.FirstOrDefault();
 		randomPlayer ??= GetAllPlayers().FirstOrDefault(x => x.IsInNonScpTeam() && x != player);
 		if (randomPlayer is null) {
-			Logger.Warn("TeleportToRandomPlayer pill triggered when there is no player. Could be because the other/last player just died, or an error in the code.");
+			Logger.Warn("TeleportToRandomNonScp pill triggered when there is no player. Could be because the other/last player just died, or an error in the code.");
 			return;
 		}
 		if (randomPlayer.HasEffect<PocketCorroding>()) { // Just in case.. I mean you never know lol
@@ -35,7 +35,7 @@ internal sealed class TeleportToRandomPlayer(TeleportToRandomPlayerConfig config
 	}
 }
 
-internal sealed class TeleportToRandomPlayerConfig {
+internal sealed class TeleportToRandomNonScpConfig {
 	public bool IsEnabled { get; set; } = true;
 	public ushort RarityWeight { get; set; } = 102;
 }

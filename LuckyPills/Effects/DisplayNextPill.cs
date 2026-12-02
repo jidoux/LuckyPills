@@ -35,7 +35,7 @@ internal sealed class DisplayNextPill(DisplayNextPillConfig config) : IPillEffec
 		player.SendHint($"A seer has predicted that your next pill effect will be {nextPill.GetType().Name}", duration: 4.5f);
 	}
 
-	public void OnDisabled(Player player) {
+	public void OnDisabled(Player player, bool playerDying = false) {
 		// Intentionally keeping the effect predetermined until the round ends.
 		if (player.IsDestroyed) {
 			_playersWithTheirNextEffect.Remove(player);

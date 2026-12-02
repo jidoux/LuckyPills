@@ -13,7 +13,7 @@ internal sealed class ResurrectTeamMember(ResurrectTeamMemberConfig config) : IP
 			return false;
 		}
 		foreach (KeyValuePair<Player, RoleAndTeamInfo> item in _killedPlayers) {
-			if (!item.Key.IsAlive && !item.Key.IsDestroyed && item.Value.Team == player.Team && item.Key != player) {
+			if (!item.Key.IsDestroyed && !item.Key.IsAlive && item.Value.Team == player.Team && item.Key != player) {
 				return true;
 			}
 		}
@@ -25,7 +25,7 @@ internal sealed class ResurrectTeamMember(ResurrectTeamMemberConfig config) : IP
 
 	public void OnEnabled(Player player, int duration) {
 		KeyValuePair<Player, RoleAndTeamInfo> respawnPlayerInfo = _killedPlayers
-			.Where(x => x.Value.Team == player.Team && !x.Key.IsAlive && !x.Key.IsDestroyed)
+			.Where(x => x.Value.Team == player.Team && !x.Key.IsDestroyed && !x.Key.IsAlive)
 			.OrderBy(_ => Random.value)
 			.FirstOrDefault();
 		if (respawnPlayerInfo.Equals(default(KeyValuePair<Player, RoleAndTeamInfo>))) {

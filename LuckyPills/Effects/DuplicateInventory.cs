@@ -15,6 +15,9 @@ internal sealed class DuplicateInventory(DuplicateInventoryConfig config) : IPil
 		foreach (Item item in player.Items) {
 			player.SpawnItemBelow(item.Type);
 		}
+		foreach (KeyValuePair<ItemType, ushort> ammo in player.Ammo) {
+			player.SpawnAmmoBelow(ammo.Key, ammo.Value);
+		}
 	}
 }
 

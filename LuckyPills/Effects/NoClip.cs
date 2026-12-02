@@ -15,7 +15,7 @@ internal sealed class NoClip(NoClipConfig config) : IPillEffect {
 		player.IsNoclipEnabled = true;
 	}
 
-	public void OnDisabled(Player player) {
+	public void OnDisabled(Player player, bool playerDying = false) {
 		player.IsNoclipEnabled = false;
 		FpcNoclip.UnpermitPlayer(player.ReferenceHub);
 	}

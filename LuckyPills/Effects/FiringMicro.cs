@@ -1,13 +1,11 @@
 using InventorySystem.Items.MicroHID.Modules;
 using LabApi.Events.Arguments.PlayerEvents;
-using LabApi.Events.Handlers;
 using Mirror;
 
 namespace LuckyPills.Effects;
 
 internal sealed class FiringMicro(FiringMicroConfig config) : IPillEffect {
 	private static readonly Dictionary<Player, MicroHIDItem> _playersWithTheirMicros = [];
-	private static bool _subscribedToNecessaryEvents;
 
 	public bool IsEnabled(Player player) => config.IsEnabled && !_playersWithTheirMicros.ContainsKey(player);
 	public string DisplayText { get; } = "You're gonna be firing a micro now";
@@ -34,7 +32,6 @@ internal sealed class FiringMicro(FiringMicroConfig config) : IPillEffect {
 
 	public void OnRoundStarting() {
 		_playersWithTheirMicros.Clear();
-		SetupSpecializedEventsHandlers();
 	}
 
 	private static IEnumerator<float> Run(Player player, bool runLightAttack) {
@@ -73,30 +70,22 @@ internal sealed class FiringMicro(FiringMicroConfig config) : IPillEffect {
 		}
 	}
 
-	// Yeah honestly not sure if things like server restarts or config reloads mess this up, so I'm just handling them
-	// both and calling it a day lol.
-	public static void SetupSpecializedEventsHandlers() {
-		if (_subscribedToNecessaryEvents) {
-			PlayerEvents.DroppingItem -= OnDroppingItem;
-			PlayerEvents.ChangingItem -= OnChangingItem;
+	public static void ShouldPreventItemChanging(PlayerDroppingItemEventArgs? droppingItemEventArgs = null, PlayerChangingItemEventArgs? changingItemEventArgs = null) {
+		LogCallIfDebug();
+		if (droppingItemEventArgs is null && changingItemEventArgs is null) {
+			throw new InvalidOperationException("Missing required argument - this is a bug.");
 		}
-		else {
-			_subscribedToNecessaryEvents = true;
+		if (droppingItemEventArgs is not null) {
+			PlayerDroppingItemEventArgs ev = droppingItemEventArgs;
+			if (_playersWithTheirMicros.TryGetValue(ev.Player, out MicroHIDItem micro) && ev.Player.IsAlive && ev.Item?.Serial == micro.Serial) {
+				ev.IsAllowed = false;
+			}
 		}
-
-		PlayerEvents.DroppingItem += OnDroppingItem;
-		PlayerEvents.ChangingItem += OnChangingItem;
-	}
-
-	private static void OnDroppingItem(PlayerDroppingItemEventArgs ev) {
-		if (_playersWithTheirMicros.TryGetValue(ev.Player, out MicroHIDItem micro) && ev.Player.IsAlive && ev.Item.Serial == micro.Serial) {
-			ev.IsAllowed = false;
-		}
-	}
-
-	private static void OnChangingItem(PlayerChangingItemEventArgs ev) {
-		if (_playersWithTheirMicros.ContainsKey(ev.Player)) {
-			ev.IsAllowed = false;
+		else if (changingItemEventArgs is not null) {
+			PlayerChangingItemEventArgs ev = changingItemEventArgs;
+			if (_playersWithTheirMicros.ContainsKey(ev.Player)) {
+				ev.IsAllowed = false;
+			}
 		}
 	}
 }

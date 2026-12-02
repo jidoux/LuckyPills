@@ -16,7 +16,7 @@ internal sealed class FutureDeathRisk(FutureDeathRiskConfig config) : IPillEffec
 		_playersToDie.Add(player, GetRandomEventHandler());
 	}
 
-	public void OnDisabled(Player player) {
+	public void OnDisabled(Player player, bool playerDying = false) {
 		_playersToDie.Remove(player);
 	}
 

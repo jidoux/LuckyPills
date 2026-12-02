@@ -18,7 +18,7 @@ internal sealed class PeriodicTantrums(PeriodicTantrumsConfig config) : IPillEff
 	}
 
 	// Called when player dies or whatever, so its reasonable to do this even though its technically infinite.
-	public void OnDisabled(Player player) {
+	public void OnDisabled(Player player, bool playerDying = false) {
 		_allTantrumPeriodicSpawns.Remove(player);
 	}
 

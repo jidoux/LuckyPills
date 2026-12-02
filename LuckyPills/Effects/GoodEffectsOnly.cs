@@ -24,7 +24,7 @@ internal sealed class GoodEffectsOnly(GoodEffectsOnlyConfig config) : IPillEffec
 		_playersReceivingGoodEffects.Add(player);
 	}
 
-	public void OnDisabled(Player player) {
+	public void OnDisabled(Player player, bool playerDying = false) {
 		// I only want to stop this effect during a round if the player leaves the game.
 		if (player.IsDestroyed) {
 			_playersReceivingGoodEffects.Remove(player);

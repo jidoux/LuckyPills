@@ -17,7 +17,7 @@ internal sealed class RoomWhichKillsYou(RoomWhichKillsYouConfig config) : IPillE
 		_playersAndRoomsWhichKillThem.Add(player, roomToUse);
 	}
 
-	public void OnDisabled(Player player) {
+	public void OnDisabled(Player player, bool playerDying = false) {
 		_playersAndRoomsWhichKillThem.Remove(player);
 	}
 

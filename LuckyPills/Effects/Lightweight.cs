@@ -17,5 +17,5 @@ internal sealed class LightweightConfig {
 	public bool IsEnabled { get; set; } = true;
 	public int MinDuration { get; set; } = 20;
 	public int MaxDuration { get; set; } = 90;
-	public ushort RarityWeight { get; set; } = 80;
+	public ushort RarityWeight { get; set; } = 70; // Kinda lame effect so not putting it at 100
 }

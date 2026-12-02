@@ -37,7 +37,6 @@ internal sealed class Config {
 	public FlashedConfig Flashed { get; set; } = new();
 	public FlashVomitConfig FlashVomit { get; set; } = new();
 	public FlattenedConfig Flattened { get; set; } = new();
-	public ForceEquipGrenadesConfig ForceEquipGrenades { get; set; } = new();
 	public FutureDeathRiskConfig FutureDeathRisk { get; set; } = new();
 	public GhostConfig Ghost { get; set; } = new();
 	public GiantConfig Giant { get; set; } = new();
@@ -84,8 +83,9 @@ internal sealed class Config {
 	public PeriodicTantrumsConfig PeriodicTantrums { get; set; } = new();
 	public PermanentPlayerChangesConfig PermanentPlayerChanges { get; set; } = new();
 	public PocketDimensionConfig PocketDimension { get; set; } = new();
-	public ReceiveRandomItemConfig ReceiveRandomItem { get; set; } = new();
 	public PoisonedConfig Poisoned { get; set; } = new();
+	public ReceiveRandomItemConfig ReceiveRandomItem { get; set; } = new();
+	public ReplenishingGrenadesConfig ReplenishingGrenades { get; set; } = new();
 	public ResurrectTeamMemberConfig ResurrectTeamMember { get; set; } = new();
 	public ReviveTheDeadConfig ReviveTheDead { get; set; } = new();
 	public RoomWhichKillsYouConfig RoomWhichKillsYou { get; set; } = new();
@@ -99,10 +99,11 @@ internal sealed class Config {
 	public SpawnStrangeObjectConfig SpawnStrangeObject { get; set; } = new();
 	public SpinnerConfig Spinner { get; set; } = new();
 	public SuperSpeedConfig SuperSpeed { get; set; } = new();
+	public SurviveThePocketDimensionConfig SurviveThePocketDimension { get; set; } = new();
 	public SwapPositionsConfig SwapPositions { get; set; } = new();
 	public TantrumConfig Tantrum { get; set; } = new();
 	public TeleportTo096Config TeleportTo096 { get; set; } = new();
-	public TeleportToRandomPlayerConfig TeleportToRandomPlayer { get; set; } = new();
+	public TeleportToRandomNonScpConfig TeleportToRandomNonScp { get; set; } = new();
 	public TeleportToRandomRoomConfig TeleportToRandomRoom { get; set; } = new();
 	public TeleportToTeslaGateConfig TeleportToTeslaGate { get; set; } = new();
 	public TheFogConfig TheFog { get; set; } = new();

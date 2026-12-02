@@ -37,7 +37,7 @@ internal sealed class DummyPills(DummyPillsConfig config) : IPillEffect {
 		});
 	}
 
-	public void OnDisabled(Player player) => RemoveDummy(player);
+	public void OnDisabled(Player player, bool playerDying = false) => RemoveDummy(player);
 
 	public void OnRoundStarting() {
 		foreach (Player player in _dummies.Keys.ToArray()) {
@@ -52,7 +52,7 @@ internal sealed class DummyPills(DummyPillsConfig config) : IPillEffect {
 			int dummyId = dummyInfo.LifeId;
 			Player dummy = dummyInfo.Dummy;
 
-			while (_dummies.ContainsKey(player) && player.IsAlive && !player.IsDestroyed && dummy.LifeId == dummyId && dummy.IsAlive && !dummy.IsDestroyed) {
+			while (_dummies.ContainsKey(player) && !player.IsDestroyed && player.IsAlive && dummy.LifeId == dummyId && !dummy.IsDestroyed && dummy.IsAlive) {
 				Item? item = dummy.ForceEquip(ItemType.Painkillers);
 				yield return Timing.WaitForSeconds(1);
 				if (item is not null && dummy.LifeId == dummyId) {
@@ -88,7 +88,7 @@ internal sealed class DummyPills(DummyPillsConfig config) : IPillEffect {
 				dummy.Position = player.Position + player.Rotation * Vector3.back * followDistance;
 			}
 
-			while (_dummies.ContainsKey(player) && player.IsAlive && !player.IsDestroyed && dummy.LifeId == dummyId && dummy.IsAlive && !dummy.IsDestroyed) {
+			while (_dummies.ContainsKey(player) && !player.IsDestroyed && player.IsAlive && dummy.LifeId == dummyId && !dummy.IsDestroyed && dummy.IsAlive) {
 				Vector3 toPlayer = player.Position - dummy.Position;
 				float distance = toPlayer.magnitude;
 
@@ -131,6 +131,17 @@ internal sealed class DummyPills(DummyPillsConfig config) : IPillEffect {
 		if (_dummies.Remove(player, out DummyInfo dummy) && !dummy.Dummy.IsDestroyed) {
 			NetworkServer.Destroy(dummy.Dummy.GameObject);
 		}
+	}
+
+	public static bool IsCurrentPlayerSomeonesDummy(Player player) {
+		if (player.IsDummy) {
+			foreach (KeyValuePair<Player, DummyInfo> item in _dummies) {
+				if (item.Value.Dummy == player) {
+					return true;
+				}
+			}
+		}
+		return false;
 	}
 
 	private readonly record struct DummyInfo(Player Dummy, int LifeId);

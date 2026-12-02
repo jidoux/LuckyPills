@@ -23,7 +23,7 @@ internal sealed class Handcuffed(HandcuffedConfig config) : IPillEffect {
 		}
 	}
 
-	public void OnDisabled(Player player) {
+	public void OnDisabled(Player player, bool playerDying = false) {
 		// I'd think its fine to not check if the player is alive here... probably doesn't even matter tbh.
 		if (_cachedHandcuffedPlayers.Remove(player)) {
 			player.IsDisarmed = false;

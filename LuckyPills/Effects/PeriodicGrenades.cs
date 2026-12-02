@@ -1,6 +1,6 @@
 namespace LuckyPills.Effects;
 
-internal sealed class PeriodicGrenades(PeriodicGrenadesConfig config) : IPillEffect, IDebugPickPills {
+internal sealed class PeriodicGrenades(PeriodicGrenadesConfig config) : IPillEffect {
 	private static readonly HashSet<Player> _allGrenadePeriodicSpawns = [];
 
 	public bool IsEnabled(Player player) => !_allGrenadePeriodicSpawns.Contains(player) && config.IsEnabled;
@@ -36,7 +36,7 @@ internal sealed class PeriodicGrenades(PeriodicGrenadesConfig config) : IPillEff
 	}
 
 	// Called when player dies or whatever, so its reasonable to do this even though its technically infinite.
-	public void OnDisabled(Player player) {
+	public void OnDisabled(Player player, bool playerDying = false) {
 		_allGrenadePeriodicSpawns.Remove(player);
 	}
 

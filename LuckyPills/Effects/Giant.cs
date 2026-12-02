@@ -11,7 +11,7 @@ internal sealed class Giant(GiantConfig config) : IPillEffect {
 		player.Scale = new Vector3(2f, 2f, 2f);
 	}
 
-	public void OnDisabled(Player player) {
+	public void OnDisabled(Player player, bool playerDying = false) {
 		player.Scale = DefaultPlayerScale;
 	}
 }

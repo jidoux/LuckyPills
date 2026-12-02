@@ -11,7 +11,7 @@ internal sealed class Australian(AustralianConfig config) : IPillEffect {
 		player.Scale = new Vector3(1f, -1f, 1f);
 	}
 
-	public void OnDisabled(Player player) {
+	public void OnDisabled(Player player, bool playerDying = false) {
 		player.Scale = DefaultPlayerScale;
 	}
 }

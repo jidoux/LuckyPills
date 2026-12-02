@@ -15,7 +15,7 @@ internal sealed class BecomeABomb(BecomeABombConfig config) : IPillEffect {
 		Timing.RunCoroutine(SpawnBombs(player, duration, config.ExplosionsPerSecond));
 	}
 
-	public void OnDisabled(Player player) {
+	public void OnDisabled(Player player, bool playerDying = false) {
 		_playersSpawningBombs.Remove(player);
 		player.IsGodModeEnabled = false;
 	}

@@ -11,7 +11,7 @@ internal sealed class God(GodConfig config) : IPillEffect {
 		player.IsGodModeEnabled = true;
 	}
 
-	public void OnDisabled(Player player) {
+	public void OnDisabled(Player player, bool playerDying = false) {
 		player.IsGodModeEnabled = false;
 	}
 }

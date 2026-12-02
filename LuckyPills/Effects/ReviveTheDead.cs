@@ -9,7 +9,7 @@ internal sealed class ReviveTheDead(ReviveTheDeadConfig config) : IPillEffect {
 		}
 		ushort counter = 0;
 		foreach (Player currPlayer in GetAllPlayers()) {
-			if (!currPlayer.IsAlive && !currPlayer.IsDestroyed) {
+			if (!currPlayer.IsDestroyed && !currPlayer.IsAlive) {
 				counter++;
 			}
 			if (counter >= config.NumDeadPlayersNecessaryToBeEnabled) {
@@ -24,7 +24,7 @@ internal sealed class ReviveTheDead(ReviveTheDeadConfig config) : IPillEffect {
 
 	public void OnEnabled(Player player, int duration) {
 		IEnumerable<Player> playersToRevive = GetAllPlayers()
-			.Where(currPlayer => !currPlayer.IsAlive && !currPlayer.IsDestroyed)
+			.Where(currPlayer => !currPlayer.IsDestroyed && !currPlayer.IsAlive)
 			.OrderBy(_ => Random.value)
 			.Take(config.MaxDeadPlayersToRevive);
 		foreach (Player playerToRevive in playersToRevive) {

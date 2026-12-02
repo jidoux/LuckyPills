@@ -14,7 +14,7 @@ internal sealed class MassFog(MassFogConfig config) : IPillEffect {
 		Timing.RunCoroutine(SpawnMassFog(player, duration, config.Scp244PerSecond));
 	}
 
-	public void OnDisabled(Player player) {
+	public void OnDisabled(Player player, bool playerDying = false) {
 		_playersSpawningMassFog.Remove(player);
 	}
 

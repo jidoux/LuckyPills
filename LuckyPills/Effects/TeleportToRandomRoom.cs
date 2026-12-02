@@ -5,7 +5,7 @@ using MapGeneration;
 namespace LuckyPills.Effects;
 
 // TODO test this for the surface update.
-internal sealed class TeleportToRandomRoom(TeleportToRandomRoomConfig config) : IPillEffect, IDebugPickPills {
+internal sealed class TeleportToRandomRoom(TeleportToRandomRoomConfig config) : IPillEffect {
 	public bool IsEnabled(Player player) => config.IsEnabled && !player.IsNoclipEnabled && !Warhead.IsDetonated && !Warhead.IsDetonationInProgress;
 	public string DisplayText { get; } = "You've been teleported to a random room";
 	public ushort RarityWeight => config.RarityWeight;

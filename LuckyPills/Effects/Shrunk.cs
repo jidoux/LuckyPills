@@ -11,7 +11,7 @@ internal sealed class Shrunk(ShrunkConfig config) : IPillEffect {
 		player.Scale = new Vector3(0.2f, 0.2f, 0.2f);
 	}
 
-	public void OnDisabled(Player player) {
+	public void OnDisabled(Player player, bool playerDying = false) {
 		player.Scale = DefaultPlayerScale;
 	}
 }

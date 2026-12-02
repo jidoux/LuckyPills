@@ -12,7 +12,7 @@ internal sealed class LowGravity(LowGravityConfig config) : IPillEffect {
 		player.Gravity = new Vector3(0f, -1f, -0f);
 	}
 
-	public void OnDisabled(Player player) {
+	public void OnDisabled(Player player, bool playerDying = false) {
 		player.Gravity = DefaultPlayerGravity;
 	}
 }

@@ -21,7 +21,7 @@ internal interface IPillEffect {
 	/// </summary>
 	public ushort RarityWeight => throw new NotImplementedException();
 	public void OnEnabled(Player player, int duration);
-	public virtual void OnDisabled(Player player) { }
+	public virtual void OnDisabled(Player player, bool playerDying = false) { }
 	public virtual void OnRoundStarting() { /*Fairly rare for effects to have this, but its a generic cleanup thing which is sometimes just defensive.*/ }
 	public EffectCapabilities Capabilities { get; }
 }
